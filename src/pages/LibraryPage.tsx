@@ -4,7 +4,7 @@ import Card from '../components/Card'
 import { INITIAL_MOCK_MEDIA } from '../data/mockMedia'
 import { MEDIA_STATUS_LABELS } from '../types/media'
 
-import { CircleCheck, CirclePlay, TimerReset, CirclePause, OctagonX, ArrowRight, type LucideIcon} from 'lucide-react'
+import { CircleCheck, CirclePlay, TimerReset, CirclePause, OctagonX, ArrowRight, type LucideIcon } from 'lucide-react'
 const STATUS_ICONS: Record<MediaStatus, LucideIcon> = {
   completed: CircleCheck,
   in_progress: CirclePlay,
@@ -65,30 +65,33 @@ export function LibraryPage({ category }: LibraryPageProps) {
           const StatusIcon = STATUS_ICONS[status]
 
           return (
-            <div key={status} >
-              <div className='flex justify-between p-4'> 
-                <div className='flex items-center gap-2'> 
-                  
-                  <StatusIcon className="size-5 text-zinc-400"/>
-                  <span className='font-bold'>{MEDIA_STATUS_LABELS[status]}</span>
-                </div>
-                
-                <div className='flex items-center gap-2'>
-                  <h2 className='font-bold'> {statusItems.length} </h2>
-                  <ArrowRight className="size-5 text-zinc-400"/>
-                </div>
-              </div>
+            <div
+              key={status}
+              className="group relative overflow-hidden rounded-xl px-4 pb-4 bg-zinc-900/40 border border-zinc-800/80 hover:border-zinc-600 transition-colors duration-200">
+              <div
+                className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-50 transition-opacity duration-300 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.15),transparent_70%)]"/>
 
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-4">
-                {
-                  statusItems.map((item) => {
-                    return (
-                      <Card item={item} />
-                    )
-                  })
-                }
+              <div className="relative z-10">
+                <div className="flex justify-between p-4">
+                  <div className="flex items-center gap-2">
+                    <StatusIcon className="size-5 text-zinc-400" />
+                    <span className="font-bold">{MEDIA_STATUS_LABELS[status]}</span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <h2 className="font-bold">{statusItems.length}</h2>
+                    <ArrowRight className="size-5 text-zinc-400" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-4">
+                  {statusItems.map((item) => (
+                    <Card key={item.id} item={item} />
+                  ))}
+                </div>
               </div>
             </div>
+
           )
 
         })
