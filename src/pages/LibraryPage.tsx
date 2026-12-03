@@ -1,20 +1,15 @@
 import { useEffect } from 'react'
 import type { MediaStatus, MediaType } from '../types/media'
 import Card from '../components/Card'
-import { INITIAL_MOCK_MEDIA } from '../data/mockMedia'
 import { MEDIA_STATUS_LABELS } from '../types/media'
+import type { MediaEntry } from '../types/media'
 
 import { CircleCheck, CirclePlay, TimerReset, CirclePause, OctagonX, ArrowRight, type LucideIcon } from 'lucide-react'
-const STATUS_ICONS: Record<MediaStatus, LucideIcon> = {
-  completed: CircleCheck,
-  in_progress: CirclePlay,
-  backlog: TimerReset,
-  paused: CirclePause,
-  dropped: OctagonX,
-}
+import { useNavigate } from 'react-router-dom'
 
 interface LibraryPageProps {
   category: MediaType
+  mediaList: MediaEntry[]
 }
 
 const CATEGORY_TITLES: Record<MediaType, string> = {
@@ -23,7 +18,15 @@ const CATEGORY_TITLES: Record<MediaType, string> = {
   manga: 'Manga',
 }
 
-export function LibraryPage({ category }: LibraryPageProps) {
+const STATUS_ICONS: Record<MediaStatus, LucideIcon> = {
+  completed: CircleCheck,
+  in_progress: CirclePlay,
+  backlog: TimerReset,
+  paused: CirclePause,
+  dropped: OctagonX,
+}
+
+export function LibraryPage({ category, mediaList }: LibraryPageProps) {
   // Salva l'ultima sezione visitata così al prossimo avvio torni qui
   useEffect(() => {
     const pathMap: Record<MediaType, string> = {
@@ -34,7 +37,9 @@ export function LibraryPage({ category }: LibraryPageProps) {
     localStorage.setItem('vaultlog_last_section', pathMap[category])
   }, [category])
 
-  const rankedItems = INITIAL_MOCK_MEDIA.filter((item) => item.type === category).sort((a, b) => (b.score ?? -1) - (a.score ?? -1))
+  const navigate = useNavigate()
+
+  const rankedItems = mediaList.filter((item) => item.type === category).sort((a, b) => (b.score ?? -1) - (a.score ?? -1))
   const STATUS_ORDER: MediaStatus[] = [
     'completed',
     'in_progress',
@@ -86,7 +91,7 @@ export function LibraryPage({ category }: LibraryPageProps) {
 
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-4">
                   {statusItems.map((item) => (
-                    <Card key={item.id} item={item} />
+                    <Card key={item.id} item={item} onSelect={() => navigate(`/media/${item.id}`)} />
                   ))}
                 </div>
               </div>
