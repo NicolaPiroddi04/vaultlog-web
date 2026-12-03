@@ -43,6 +43,7 @@ export const MEDIA_STATUS_LABELS: Record<MediaStatus, string> = {
 }
 
 // Restituisce le classi Tailwind e il colore esadecimale da Rosso (0) a Verde (100), Bianco se non rankato
+//MOMENTANEO DA RIMUOVERE
 export function getScoreStyle(score: number | null): {
   badge: string
   ringColor: string

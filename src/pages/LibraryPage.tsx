@@ -1,8 +1,17 @@
 import { useEffect } from 'react'
-import type { MediaType } from '../types/media'
+import type { MediaStatus, MediaType } from '../types/media'
+import Card from '../components/Card'
 import { INITIAL_MOCK_MEDIA } from '../data/mockMedia'
-import { getScoreStyle } from '../types/media'
 import { MEDIA_STATUS_LABELS } from '../types/media'
+
+import { CircleCheck, CirclePlay, TimerReset, CirclePause, OctagonX, ArrowRight, type LucideIcon} from 'lucide-react'
+const STATUS_ICONS: Record<MediaStatus, LucideIcon> = {
+  completed: CircleCheck,
+  in_progress: CirclePlay,
+  backlog: TimerReset,
+  paused: CirclePause,
+  dropped: OctagonX,
+}
 
 interface LibraryPageProps {
   category: MediaType
@@ -25,7 +34,14 @@ export function LibraryPage({ category }: LibraryPageProps) {
     localStorage.setItem('vaultlog_last_section', pathMap[category])
   }, [category])
 
-  const rankedItems = INITIAL_MOCK_MEDIA.filter((item) => item.type === category).sort((a,b) => (a.score ?? -1) - (b.score ?? -1))
+  const rankedItems = INITIAL_MOCK_MEDIA.filter((item) => item.type === category).sort((a, b) => (b.score ?? -1) - (a.score ?? -1))
+  const STATUS_ORDER: MediaStatus[] = [
+    'completed',
+    'in_progress',
+    'backlog',
+    'paused',
+    'dropped',
+  ]
 
   return (
     <section className="space-y-6">
@@ -38,23 +54,46 @@ export function LibraryPage({ category }: LibraryPageProps) {
         </p>
       </div>
 
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-4">
-        { rankedItems.map((item, index) => { 
-            const scoreStyle = getScoreStyle(item.score)
 
-            return(
-                <article key={item.id} className="relative rounded-xl border border-zinc-800 bg-zinc-900/70 overflow-hidden flex flex-col"> 
-                    <img src={item.coverUrl} alt={item.title} />
-                    <div className='absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/100 via-black/60 to-transparent p-3  pt-8'>
-                        <p className="text-sm font-bold text-zinc-200"> {item.title} {item.releaseYear}</p>
-                    </div>
-                    
-                </article>
-            )
-         })
-            
-        }
-      </div>
+      {
+
+        STATUS_ORDER.map((status) => {
+          const statusItems = rankedItems.filter((item) => item.status === status);
+
+          if (statusItems.length === 0) return null
+
+          const StatusIcon = STATUS_ICONS[status]
+
+          return (
+            <div key={status} >
+              <div className='flex justify-between p-4'> 
+                <div className='flex items-center gap-2'> 
+                  
+                  <StatusIcon className="size-5 text-zinc-400"/>
+                  <span className='font-bold'>{MEDIA_STATUS_LABELS[status]}</span>
+                </div>
+                
+                <div className='flex items-center gap-2'>
+                  <h2 className='font-bold'> {statusItems.length} </h2>
+                  <ArrowRight className="size-5 text-zinc-400"/>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-4">
+                {
+                  statusItems.map((item) => {
+                    return (
+                      <Card item={item} />
+                    )
+                  })
+                }
+              </div>
+            </div>
+          )
+
+        })
+      }
+
     </section>
   )
 }

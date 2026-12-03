@@ -52,7 +52,7 @@ export const INITIAL_MOCK_MEDIA: MediaEntry[] = [
     releaseYear: 2019,
     coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co1vce.webp',
     status: 'completed',
-    score: null, 
+    score: 14, 
     platform: 'PC',
     developer: 'Mobius Digital',
     publisher: 'Annapurna Interactive',
@@ -100,7 +100,7 @@ export const INITIAL_MOCK_MEDIA: MediaEntry[] = [
     updatedAt: '2026-09-10T19:20:00Z',
   },
 
-  // --- MANGA ---
+  // --- MANGA --- //PROVARE TENRAI
   {
     id: '8',
     externalId: 'mal-2',
