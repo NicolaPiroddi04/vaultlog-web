@@ -23,6 +23,7 @@ export const INITIAL_MOCK_MEDIA: MediaEntry[] = [
     title: 'Elden Ring',
     releaseYear: 2022,
     coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co4jni.webp',
+    bannerUrl: 'https://sm.ign.com/ign_it/gallery/e/elden-ring/elden-ring-gameplay-trailer-4k-screenshots-summer-of-games_med6.jpg',
     status: 'completed',
     score: 96,
     platform: 'PC',

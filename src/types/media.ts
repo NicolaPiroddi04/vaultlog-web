@@ -8,6 +8,7 @@ interface BaseMediaEntry {
   title: string
   releaseYear?: number
   coverUrl: string
+  bannerUrl?: string
   status: MediaStatus
   score: number | null 
   updatedAt: string
