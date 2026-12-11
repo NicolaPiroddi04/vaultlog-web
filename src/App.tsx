@@ -59,7 +59,7 @@ function App() {
             <Route path="/games" element={<LibraryPage category="game" mediaList={mediaList} />} />
             <Route path="/movies" element={<LibraryPage category="movie" mediaList={mediaList} />} />
             <Route path="/manga" element={<LibraryPage category="manga" mediaList={mediaList} />} />
-            <Route path="/media/:id" element={<MediaDetailPage mediaList={mediaList} onUpdateMedia={handleUpdateMedia} />} />
+            <Route path="/media/:id" element={<MediaDetailPage mediaList={mediaList} onUpdateMedia={handleUpdateMedia} onAddMedia={handleAddMedia} />} />
             <Route path="/search" element={<SearchPage />} />
             {/* Qualsiasi URL inesistente riporta alla root */}
             <Route path="*" element={<Navigate to="/" replace />} />

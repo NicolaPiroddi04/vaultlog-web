@@ -120,7 +120,7 @@ export function SearchPage() {
 
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-4">
                   {sectionItems.map((item) => (
-                    <Card key={item.id} item={item} onSelect={() => navigate(`/media/${item.id}`)} />
+                    <Card key={item.id} item={item} onSelect={() => navigate(`/media/${item.id}`, {state: {previewItem: item}})} />
                   ))}
                 </div>
               </div>

@@ -1,25 +1,27 @@
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { MEDIA_STATUS_LABELS, type MediaEntry, type MediaStatus } from "../types/media";
 import { useState } from "react";
 import { BookmarkPlus, BookmarkCheck } from 'lucide-react';
-import CircularScoreSlider from "../components/CircularScoreSlider";
+import LogMenu from "../components/LogMenu";
 
 interface MediaDetailPageProps {
     mediaList: MediaEntry[]
     onUpdateMedia: (updated: MediaEntry) => void
+    onAddMedia: (newEntry: MediaEntry) => void
 }
-
-const STATUS_ORDER: MediaStatus[] = ['completed', 'in_progress', 'backlog', 'paused', 'dropped']
 
 export function MediaDetailPage({ mediaList, onUpdateMedia }: MediaDetailPageProps) {
     const { id } = useParams()
-
     const navigate = useNavigate()
+    const location = useLocation()
 
     const [isStatusModalOpen, setIsStatusModalOpen] = useState(false)
 
-    const item = mediaList.find((media) => media.id === id)
+    const itemPreview = (location.state as { previewItem?: MediaEntry } | null)?.previewItem
+    const itemSaved = mediaList.find((media) => media.id === id)
+
+    const item = itemSaved ?? itemPreview
 
     if (!item) {
         return (
@@ -66,52 +68,7 @@ export function MediaDetailPage({ mediaList, onUpdateMedia }: MediaDetailPagePro
             </div>
 
             {isStatusModalOpen && (
-                <div
-                    onClick={() => setIsStatusModalOpen(false)}
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-                >
-                    <div
-                        onClick={(e) => e.stopPropagation()}
-                        className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl space-y-4"
-                    >
-                        <h2 className="text-lg font-bold text-zinc-100">Seleziona stato</h2>
-
-                        <div className="flex flex-col gap-2">
-                            {STATUS_ORDER.map((status) => {
-                                const isActive = item.status === status
-                                return (
-                                    <button
-                                        key={status}
-                                        onClick={() => {
-                                            onUpdateMedia({
-                                                ...item,
-                                                status,
-                                                updatedAt: new Date().toISOString(),
-                                            })
-                                        }}
-                                        className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors ${isActive
-                                            ? 'border-zinc-400 bg-zinc-800 text-white'
-                                            : 'border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
-                                            }`}
-                                    >   
-                                        <span> {MEDIA_STATUS_LABELS[status]}</span>
-                                        {isActive && <span className="text-xs text-zinc-300">Attuale</span>}
-                                    </button>
-                                )
-                            })}
-                        </div>
-
-                        <CircularScoreSlider value={item.score}
-                            onChange={(newScore) => onUpdateMedia({
-                                    ...item,
-                                    score: newScore,
-                                    updatedAt: new Date().toISOString(),
-                                })
-                            }
-                        />
-
-                    </div>
-                </div>
+                <LogMenu item={item} onConfirm={onUpdateMedia} onClose={() => setIsStatusModalOpen(false)}/>
             )}
 
         </section>
