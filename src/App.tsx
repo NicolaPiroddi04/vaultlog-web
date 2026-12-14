@@ -3,6 +3,8 @@ import { Navbar } from './components/Navbar'
 import { LibraryPage } from './pages/LibraryPage'
 import { SearchPage } from './pages/SearchPage'
 import { MediaDetailPage } from './pages/MediaDetailPage'
+import { LibrarySectionPage } from './pages/LibrarySectionPage'
+import { ExploreSectionPage } from './pages/ExploreSectionPage'
 import { useEffect, useState } from 'react'
 import type { MediaEntry } from './types/media'
 import { INITIAL_MOCK_MEDIA } from './data/mockMedia'
@@ -59,8 +61,10 @@ function App() {
             <Route path="/games" element={<LibraryPage category="game" mediaList={mediaList} />} />
             <Route path="/movies" element={<LibraryPage category="movie" mediaList={mediaList} />} />
             <Route path="/manga" element={<LibraryPage category="manga" mediaList={mediaList} />} />
-            <Route path="/media/:id" element={<MediaDetailPage mediaList={mediaList} onUpdateMedia={handleUpdateMedia} onAddMedia={handleAddMedia} onRemoveMedia={handleDeleteMedia}/>} />
+            <Route path="/media/:id" element={<MediaDetailPage mediaList={mediaList} onUpdateMedia={handleUpdateMedia} onAddMedia={handleAddMedia} onRemoveMedia={handleDeleteMedia} />} />
+            <Route path="/:category/:status"  element={<LibrarySectionPage mediaList={mediaList} />} />
             <Route path="/search" element={<SearchPage />} />
+            <Route path="/search/:category/:section" element={<ExploreSectionPage />} />
             {/* Qualsiasi URL inesistente riporta alla root */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

@@ -17,6 +17,12 @@ const DISCOVERY_SECTIONS: { id: DiscoverySection; label: string }[] = [
   { id: "anticipated", label: "Più attesi" },
 ]
 
+const CATEGORY_SLUG: Record<MediaType, string> = {
+  game: 'games',
+  movie: 'movies',
+  manga: 'manga',
+}
+
 export function SearchPage() {
   const [selectedType, setSelectedType] = useState<MediaType>(() => {
     const lastSection = localStorage.getItem("vaultlog_last_section")
@@ -57,10 +63,10 @@ export function SearchPage() {
 
   const searchResults = isSearching
     ? MOCK_DISCOVERY.filter(
-        (item) =>
-          item.entry.type === selectedType &&
-          item.entry.title.toLowerCase().includes(submittedQuery.toLowerCase())
-      ).map((item) => item.entry)
+      (item) =>
+        item.entry.type === selectedType &&
+        item.entry.title.toLowerCase().includes(submittedQuery.toLowerCase())
+    ).map((item) => item.entry)
     : []
 
   return (
@@ -97,11 +103,10 @@ export function SearchPage() {
                     setQuery("")
                     setSubmittedQuery("")
                   }}
-                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${
-                    selectedType === option.value
+                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${selectedType === option.value
                       ? "bg-zinc-800 font-medium text-white"
                       : "text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200"
-                  }`}
+                    }`}
                 >
                   {option.label}
                 </button>
@@ -186,10 +191,14 @@ export function SearchPage() {
                       <span className="font-bold">{section.label}</span>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      <h2 className="font-bold">Vedi Tutto</h2>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/search/${CATEGORY_SLUG[selectedType]}/${section.id}`)}
+                      className="flex items-center gap-2 text-sm font-semibold text-zinc-300 hover:text-white"
+                    >
+                      <span>View All</span>
                       <ArrowRight className="size-5 text-zinc-400" />
-                    </div>
+                    </button>
                   </div>
 
                   <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-4">

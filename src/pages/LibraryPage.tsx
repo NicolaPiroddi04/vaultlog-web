@@ -18,6 +18,12 @@ const CATEGORY_TITLES: Record<MediaType, string> = {
   manga: 'Manga',
 }
 
+const CATEGORY_SLUG: Record<MediaType, string> = {
+  game: 'games',
+  movie: 'movies',
+  manga: 'manga',
+}
+
 const STATUS_ICONS: Record<MediaStatus, LucideIcon> = {
   completed: CircleCheck,
   in_progress: CirclePlay,
@@ -74,7 +80,7 @@ export function LibraryPage({ category, mediaList }: LibraryPageProps) {
               key={status}
               className="group relative overflow-hidden rounded-xl px-4 pb-4 bg-zinc-900/40 border border-zinc-800/80 hover:border-zinc-600 transition-colors duration-200">
               <div
-                className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-50 transition-opacity duration-300 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.15),transparent_70%)]"/>
+                className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-50 transition-opacity duration-300 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.15),transparent_70%)]" />
 
               <div className="relative z-10">
                 <div className="flex justify-between p-4">
@@ -84,8 +90,16 @@ export function LibraryPage({ category, mediaList }: LibraryPageProps) {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <h2 className="font-bold">{statusItems.length}</h2>
-                    <ArrowRight className="size-5 text-zinc-400" />
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/${CATEGORY_SLUG[category]}/${status}`)}
+                      className="flex items-center gap-1.5 text-sm font-medium text-zinc-400 hover:text-zinc-100"
+                    >
+                      <span>View All</span>
+                      <span className="font-bold">{statusItems.length}</span>
+                      <ArrowRight className="size-5 text-zinc-400" />
+                    </button>
+                    
                   </div>
                 </div>
 
