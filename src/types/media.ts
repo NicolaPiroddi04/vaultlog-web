@@ -4,7 +4,6 @@ export type MediaStatus = 'completed' | 'in_progress' | 'backlog' | 'dropped' | 
 
 interface BaseMediaEntry {
   id: string
-  externalId: string
   title: string
   releaseYear?: number
   coverUrl: string

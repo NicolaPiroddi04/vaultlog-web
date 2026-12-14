@@ -16,7 +16,6 @@ export const MOCK_DISCOVERY: DiscoveryItem[] = [
     section: 'popular',
     entry: {
       id: 'disc-g1',
-      externalId: 'igdb-267306',
       type: 'game',
       title: 'Clair Obscur: Expedition 33',
       releaseYear: 2025,
@@ -34,7 +33,6 @@ export const MOCK_DISCOVERY: DiscoveryItem[] = [
     section: 'top',
     entry: {
       id: 'disc-g2',
-      externalId: 'igdb-26226',
       type: 'game',
       title: 'Outer Wilds',
       releaseYear: 2019,
@@ -51,7 +49,6 @@ export const MOCK_DISCOVERY: DiscoveryItem[] = [
     section: 'anticipated',
     entry: {
       id: 'disc-g3',
-      externalId: 'igdb-194592',
       type: 'game',
       title: 'The Witcher IV',
       releaseYear: 2027,
@@ -70,7 +67,6 @@ export const MOCK_DISCOVERY: DiscoveryItem[] = [
     section: 'popular',
     entry: {
       id: 'disc-m1',
-      externalId: 'tmdb-693134',
       type: 'movie',
       title: 'Dune: Parte Due',
       releaseYear: 2024,
@@ -86,7 +82,6 @@ export const MOCK_DISCOVERY: DiscoveryItem[] = [
     section: 'top',
     entry: {
       id: 'disc-m2',
-      externalId: 'tmdb-62',
       type: 'movie',
       title: '2001: Odissea nello spazio',
       releaseYear: 1968,
@@ -102,7 +97,6 @@ export const MOCK_DISCOVERY: DiscoveryItem[] = [
     section: 'anticipated',
     entry: {
       id: 'disc-m3',
-      externalId: 'tmdb-1368337',
       type: 'movie',
       title: 'The Odyssey',
       releaseYear: 2026,
@@ -120,7 +114,6 @@ export const MOCK_DISCOVERY: DiscoveryItem[] = [
     section: 'popular',
     entry: {
       id: 'disc-mg1',
-      externalId: 'mal-116778',
       type: 'manga',
       title: 'Chainsaw Man',
       releaseYear: 2018,
@@ -136,7 +129,6 @@ export const MOCK_DISCOVERY: DiscoveryItem[] = [
     section: 'top',
     entry: {
       id: 'disc-mg2',
-      externalId: 'mal-2',
       type: 'manga',
       title: 'Berserk',
       releaseYear: 1989,
@@ -152,7 +144,6 @@ export const MOCK_DISCOVERY: DiscoveryItem[] = [
     section: 'anticipated',
     entry: {
       id: 'disc-mg3',
-      externalId: 'mal-151987',
       type: 'manga',
       title: 'The JOJOLands',
       releaseYear: 2023,

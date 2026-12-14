@@ -13,7 +13,7 @@ function RootRedirect() {
 }
 
 function App() {
-  const STORAGE_KEY = 'vaultlog_media_v1'
+  const STORAGE_KEY = 'vaultlog_media_v2'
 
   //recupera la medialist salvata in locale
   const [mediaList, setMediaList] = useState<MediaEntry[]>(() => {
@@ -59,7 +59,7 @@ function App() {
             <Route path="/games" element={<LibraryPage category="game" mediaList={mediaList} />} />
             <Route path="/movies" element={<LibraryPage category="movie" mediaList={mediaList} />} />
             <Route path="/manga" element={<LibraryPage category="manga" mediaList={mediaList} />} />
-            <Route path="/media/:id" element={<MediaDetailPage mediaList={mediaList} onUpdateMedia={handleUpdateMedia} onAddMedia={handleAddMedia} />} />
+            <Route path="/media/:id" element={<MediaDetailPage mediaList={mediaList} onUpdateMedia={handleUpdateMedia} onAddMedia={handleAddMedia} onRemoveMedia={handleDeleteMedia}/>} />
             <Route path="/search" element={<SearchPage />} />
             {/* Qualsiasi URL inesistente riporta alla root */}
             <Route path="*" element={<Navigate to="/" replace />} />

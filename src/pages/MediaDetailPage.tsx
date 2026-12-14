@@ -9,9 +9,10 @@ interface MediaDetailPageProps {
     mediaList: MediaEntry[]
     onUpdateMedia: (updated: MediaEntry) => void
     onAddMedia: (newEntry: MediaEntry) => void
+    onRemoveMedia: (removed: string) => void
 }
 
-export function MediaDetailPage({ mediaList, onUpdateMedia }: MediaDetailPageProps) {
+export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemoveMedia }: MediaDetailPageProps) {
     const { id } = useParams()
     const navigate = useNavigate()
     const location = useLocation()
@@ -20,8 +21,10 @@ export function MediaDetailPage({ mediaList, onUpdateMedia }: MediaDetailPagePro
 
     const itemPreview = (location.state as { previewItem?: MediaEntry } | null)?.previewItem
     const itemSaved = mediaList.find((media) => media.id === id)
+    const [fallbackItem] = useState<MediaEntry | undefined>(() => itemSaved ?? itemPreview)
 
-    const item = itemSaved ?? itemPreview
+    const item = itemSaved ?? fallbackItem
+    const isInLibrary = Boolean(itemSaved)
 
     if (!item) {
         return (
@@ -60,15 +63,31 @@ export function MediaDetailPage({ mediaList, onUpdateMedia }: MediaDetailPagePro
                         onClick={() => setIsStatusModalOpen(true)}
                         className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-800/80 px-4 py-2 text-sm font-medium text-zinc-100 hover:border-zinc-500 hover:bg-zinc-800"
                     >
-                        <BookmarkCheck  className="size-5 text-zinc-400" />
-                        <span>Stato: {MEDIA_STATUS_LABELS[item.status]}</span>
+                        
+
+                        {
+                            isInLibrary ? (
+                                <>
+                                    <BookmarkCheck  className="size-5 text-zinc-400" />
+                                    <span>{MEDIA_STATUS_LABELS[item.status]}</span>
+                                </>
+                            ) : (
+                                <>
+                                    <BookmarkPlus  className="size-5 text-zinc-400" />
+                                    <span>Add to collection</span>
+                                </>
+                            )
+                        }
+                        
                     </button>
 
                 </div>
             </div>
 
             {isStatusModalOpen && (
-                <LogMenu item={item} onConfirm={onUpdateMedia} onClose={() => setIsStatusModalOpen(false)}/>
+                isInLibrary ? (
+                <LogMenu item={item} onConfirm={onUpdateMedia} onClose={() => setIsStatusModalOpen(false)} onRemove={onRemoveMedia}/>) :
+                ( <LogMenu item={item} onConfirm={onAddMedia} onClose={() => setIsStatusModalOpen(false)}/>)
             )}
 
         </section>

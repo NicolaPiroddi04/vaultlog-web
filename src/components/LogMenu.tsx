@@ -1,17 +1,20 @@
 import { useState } from "react"
 import { MEDIA_STATUS_LABELS, type MediaEntry, type MediaStatus } from "../types/media"
 import CircularScoreSlider from "./CircularScoreSlider"
+import { Trash, Pencil, BookmarkPlus } from 'lucide-react';
+
 
 interface LogMenuProps {
     item: MediaEntry
     onClose: () => void
-    onConfirm: (status: MediaEntry) => void
+    onConfirm: (entry: MediaEntry) => void
+    onRemove?: (id: string) => void
 }
 
 const STATUS_ORDER: MediaStatus[] = ['completed', 'in_progress', 'backlog', 'paused', 'dropped']
 
 
-export default function LogMenu({ item, onClose, onConfirm }: LogMenuProps) {
+export default function LogMenu({ item, onClose, onConfirm, onRemove }: LogMenuProps) {
     const [status, setStatus] = useState<MediaStatus>(item.status)
     const [score, setScore] = useState<number | null>(item.score)
 
@@ -48,15 +51,43 @@ export default function LogMenu({ item, onClose, onConfirm }: LogMenuProps) {
                 <CircularScoreSlider value={score}
                     onChange={(newScore) => setScore(newScore)}
                 />
+                <div className="flex justify-between gap-6">
+                    {onRemove && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                onRemove(item.id)
+                                onClose()
+                            }}
+                            className="flex justify-center gap-2 w-full rounded-2xl border border-rose-500/30 bg-rose-500/10 mt-10 px-4 py-3"
+                        >
+                            <Trash />
+                            Remove
+                        </button>
+                    )}
+                    <button className="flex justify-center gap-2 w-full rounded-2xl border border-zinc-800 bg-zinc-900 mt-10 px-4 py-3"
+                        type="button" onClick={() => {
+                            onConfirm({
+                                ...item,
+                                status,
+                                score,
+                                updatedAt: new Date().toISOString(),
+                            }); onClose()
+                        }}>
+                        {onRemove ? (
+                            <>
+                                <Pencil />
+                                <span>Edit</span>
+                            </>
+                        ) : (
+                            <>
+                                <BookmarkPlus />
+                                <span>Add to collection</span>
+                            </>
+                        )}
+                    </button>
+                </div>
 
-                <button type="button" onClick={ () => {onConfirm({
-                                        ...item,
-                                        status,
-                                        score,
-                                        updatedAt: new Date().toISOString(),
-                                    }); onClose()}}>
-                    Conferma
-                </button>
 
             </div>
         </div>

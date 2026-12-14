@@ -4,7 +4,6 @@ export const INITIAL_MOCK_MEDIA: MediaEntry[] = [
   // --- VIDEOGIOCHI ---
   {
     id: '1',
-    externalId: 'igdb-73',
     type: 'game',
     title: 'Mass Effect 2',
     releaseYear: 2010,
@@ -18,7 +17,6 @@ export const INITIAL_MOCK_MEDIA: MediaEntry[] = [
   },
   {
     id: '2',
-    externalId: 'igdb-119133',
     type: 'game',
     title: 'Elden Ring',
     releaseYear: 2022,
@@ -33,7 +31,6 @@ export const INITIAL_MOCK_MEDIA: MediaEntry[] = [
   },
   {
     id: '3',
-    externalId: 'igdb-119171',
     type: 'game',
     title: "Baldur's Gate 3",
     releaseYear: 2023,
@@ -47,7 +44,6 @@ export const INITIAL_MOCK_MEDIA: MediaEntry[] = [
   },
   {
     id: '4',
-    externalId: 'igdb-26758',
     type: 'game',
     title: 'Outer Wilds',
     releaseYear: 2019,
@@ -63,7 +59,6 @@ export const INITIAL_MOCK_MEDIA: MediaEntry[] = [
   // --- FILM ---
   {
     id: '5',
-    externalId: 'omdb-tt0816692',
     type: 'movie',
     title: 'Interstellar',
     releaseYear: 2014,
@@ -76,7 +71,6 @@ export const INITIAL_MOCK_MEDIA: MediaEntry[] = [
   },
   {
     id: '6',
-    externalId: 'omdb-tt0062622',
     type: 'movie',
     title: '2001: A Space Odyssey',
     releaseYear: 1968,
@@ -89,7 +83,6 @@ export const INITIAL_MOCK_MEDIA: MediaEntry[] = [
   },
   {
     id: '7',
-    externalId: 'omdb-tt0113568',
     type: 'movie',
     title: 'Ghost in the Shell',
     releaseYear: 1995,
@@ -104,7 +97,6 @@ export const INITIAL_MOCK_MEDIA: MediaEntry[] = [
   // --- MANGA --- //PROVARE TENRAI
   {
     id: '8',
-    externalId: 'mal-2',
     type: 'manga',
     title: 'Berserk',
     releaseYear: 1989,
@@ -117,7 +109,6 @@ export const INITIAL_MOCK_MEDIA: MediaEntry[] = [
   },
   {
     id: '9',
-    externalId: 'mal-656',
     type: 'manga',
     title: 'Vagabond',
     releaseYear: 1998,
@@ -130,7 +121,6 @@ export const INITIAL_MOCK_MEDIA: MediaEntry[] = [
   },
   {
     id: '10',
-    externalId: 'mal-642',
     type: 'manga',
     title: 'Vinland Saga',
     releaseYear: 2005,
