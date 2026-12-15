@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import { ArrowLeft } from "lucide-react"
 import {
@@ -17,15 +18,27 @@ const TYPE_TITLES: Record<MediaType, string> = {
 interface LibrarySectionPageProps {
   mediaList: MediaEntry[]
 }
+
 const SLUG_TO_TYPE: Record<string, MediaType> = {
-  games: 'game',
-  movies: 'movie',
-  manga: 'manga',
+  games: "game",
+  movies: "movie",
+  manga: "manga",
 }
 
 export function LibrarySectionPage({ mediaList }: LibrarySectionPageProps) {
   const { category, status } = useParams()
   const navigate = useNavigate()
+
+  const scrollKey = `library_section_scroll_${category}_${status}`
+
+  // Ripristina lo scroll quando torni indietro da una scheda dettaglio
+  useEffect(() => {
+    const savedScroll = sessionStorage.getItem(scrollKey)
+    if (savedScroll) {
+      window.scrollTo(0, Number(savedScroll))
+      sessionStorage.removeItem(scrollKey)
+    }
+  }, [scrollKey])
 
   const validType = category ? SLUG_TO_TYPE[category] : undefined
   const validStatus =
@@ -37,7 +50,7 @@ export function LibrarySectionPage({ mediaList }: LibrarySectionPageProps) {
         <p className="text-zinc-400">Section not found.</p>
         <button
           type="button"
-          onClick={() => navigate(-1)}
+          onClick={() => navigate("/games")}
           className="text-sm text-zinc-200 underline"
         >
           Go back
@@ -50,12 +63,17 @@ export function LibrarySectionPage({ mediaList }: LibrarySectionPageProps) {
     (entry) => entry.type === validType && entry.status === validStatus
   )
 
+  function handleSelectCard(item: MediaEntry) {
+    sessionStorage.setItem(scrollKey, String(window.scrollY))
+    navigate(`/media/${item.id}`)
+  }
+
   return (
     <section className="space-y-6">
       <div className="flex flex-col gap-3 border-b border-zinc-800/80 pb-4">
         <button
           type="button"
-          onClick={() => navigate(-1)}
+          onClick={() => navigate(`/${category}`)}
           className="inline-flex w-fit items-center gap-2 text-sm text-zinc-400 hover:text-zinc-100"
         >
           <ArrowLeft className="size-4" />
@@ -76,7 +94,7 @@ export function LibrarySectionPage({ mediaList }: LibrarySectionPageProps) {
             <Card
               key={item.id}
               item={item}
-              onSelect={() => navigate(`/media/${item.id}`)}
+              onSelect={() => handleSelectCard(item)}
             />
           ))}
         </div>

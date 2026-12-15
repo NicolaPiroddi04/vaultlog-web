@@ -5,9 +5,11 @@ export type MediaStatus = 'completed' | 'in_progress' | 'backlog' | 'dropped' | 
 interface BaseMediaEntry {
   id: string
   title: string
-  releaseYear?: number
+  releaseDate?: number
   coverUrl: string
   bannerUrl?: string
+  about: string
+  genres: string
   status: MediaStatus
   score: number | null 
   updatedAt: string
@@ -35,11 +37,11 @@ export interface MangaEntry extends BaseMediaEntry {
 export type MediaEntry = GameEntry | MovieEntry | MangaEntry
 
 export const MEDIA_STATUS_LABELS: Record<MediaStatus, string> = {
-  completed: 'Completato',
-  in_progress: 'In corso',
+  completed: 'Completed',
+  in_progress: 'In Progress',
   backlog: 'Backlog',
-  dropped: 'Abbandonato',
-  paused: 'In pausa',
+  dropped: 'Dropped',
+  paused: 'Paused',
 }
 
 // Restituisce le classi Tailwind e il colore esadecimale da Rosso (0) a Verde (100), Bianco se non rankato

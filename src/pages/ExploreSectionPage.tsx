@@ -1,8 +1,10 @@
 import { useParams, useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
-import type { MediaType } from '../types/media'
+import type { MediaEntry, MediaType } from '../types/media'
 import { MOCK_DISCOVERY, type DiscoverySection } from '../data/mockDiscovery'
 import Card from '../components/Card'
+import { fetchDiscoveryGames } from '../services/igdbService'
 
 const SLUG_TO_TYPE: Record<string, MediaType> = {
   games: 'game',
@@ -22,13 +24,120 @@ const SECTION_TITLES: Record<DiscoverySection, string> = {
   anticipated: 'Most Anticipated',
 }
 
+const PAGE_SIZE = 24
+
 export function ExploreSectionPage() {
   const { category, section } = useParams()
   const navigate = useNavigate()
 
+  const storageKey = `explore_section_${category}_${section}`
+
+  const [restored] = useState(() => {
+    const raw = sessionStorage.getItem(storageKey)
+    if (!raw) return null
+    sessionStorage.removeItem(storageKey)
+    return JSON.parse(raw)
+  })
+
+  const [items, setItems] = useState<MediaEntry[]>(restored?.items ?? [])
+  const [isLoading, setIsLoading] = useState(false)
+  const [isLoadingMore, setIsLoadingMore] = useState(false)
+  const [hasMore, setHasMore] = useState<boolean>(restored?.hasMore ?? true)
+  const [error, setError] = useState<string | null>(null)
+
+  const sentinelRef = useRef<HTMLDivElement | null>(null)
+
   const validType = category ? SLUG_TO_TYPE[category] : undefined
   const validSection =
     section && section in SECTION_TITLES ? (section as DiscoverySection) : undefined
+
+  // Ripristina lo scroll quando torni indietro da una scheda dettaglio
+  useEffect(() => {
+    if (restored?.scrollY) {
+      window.scrollTo(0, restored.scrollY)
+    }
+  }, [restored])
+
+  // Caricamento iniziale (offset 0) solo se non abbiamo già dati ripristinati
+  useEffect(() => {
+    if (!validType || !validSection) return
+    if (items.length > 0) return
+
+    if (validType !== 'game') {
+      setItems(
+        MOCK_DISCOVERY.filter(
+          (item) => item.entry.type === validType && item.section === validSection
+        ).map((item) => item.entry)
+      )
+      setHasMore(false)
+      return
+    }
+
+    let ignore = false
+    setIsLoading(true)
+    setError(null)
+    setHasMore(true)
+
+    fetchDiscoveryGames(validSection, PAGE_SIZE, 0)
+      .then((results) => {
+        if (ignore) return
+        setItems(results)
+        setHasMore(results.length === PAGE_SIZE)
+      })
+      .catch((err: Error) => {
+        if (!ignore) setError(err.message || 'Failed to load section.')
+      })
+      .finally(() => {
+        if (!ignore) setIsLoading(false)
+      })
+
+    return () => {
+      ignore = true
+    }
+  }, [validType, validSection, items.length])
+
+  // Carica il blocco successivo quando arriva in fondo
+  const loadMore = useCallback(() => {
+    if (validType !== 'game' || !validSection || isLoading || isLoadingMore || !hasMore) {
+      return
+    }
+
+    setIsLoadingMore(true)
+
+    fetchDiscoveryGames(validSection, PAGE_SIZE, items.length)
+      .then((nextBatch) => {
+        setItems((prev) => {
+          const existingIds = new Set(prev.map((item) => item.id))
+          const uniqueNext = nextBatch.filter((item) => !existingIds.has(item.id))
+          return [...prev, ...uniqueNext]
+        })
+        setHasMore(nextBatch.length === PAGE_SIZE)
+      })
+      .catch((err: Error) => {
+        setError(err.message || 'Failed to load more games.')
+      })
+      .finally(() => {
+        setIsLoadingMore(false)
+      })
+  }, [validType, validSection, isLoading, isLoadingMore, hasMore, items.length])
+
+  // Osserva lo scroll fino al fondo pagina
+  useEffect(() => {
+    const sentinel = sentinelRef.current
+    if (!sentinel) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          loadMore()
+        }
+      },
+      { rootMargin: '300px' }
+    )
+
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [loadMore])
 
   if (!validType || !validSection) {
     return (
@@ -45,9 +154,17 @@ export function ExploreSectionPage() {
     )
   }
 
-  const items = MOCK_DISCOVERY.filter(
-    (item) => item.entry.type === validType && item.section === validSection
-  ).map((item) => item.entry)
+  function handleSelectCard(item: MediaEntry) {
+    sessionStorage.setItem(
+      storageKey,
+      JSON.stringify({
+        items,
+        hasMore,
+        scrollY: window.scrollY,
+      })
+    )
+    navigate(`/media/${item.id}`, { state: { previewItem: item } })
+  }
 
   return (
     <section className="space-y-6">
@@ -69,17 +186,36 @@ export function ExploreSectionPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-4">
-        {items.map((item) => (
-          <Card
-            key={item.id}
-            item={item}
-            onSelect={() =>
-              navigate(`/media/${item.id}`, { state: { previewItem: item } })
-            }
-          />
-        ))}
-      </div>
+      {error && (
+        <div className="rounded-xl border border-red-900/60 bg-red-950/30 p-4 text-sm text-red-300">
+          {error}
+        </div>
+      )}
+
+      {isLoading ? (
+        <div className="flex items-center justify-center py-16 text-sm text-zinc-400">
+          Loading...
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-4">
+            {items.map((item) => (
+              <Card
+                key={item.id}
+                item={item}
+                onSelect={() => handleSelectCard(item)}
+              />
+            ))}
+          </div>
+
+          {/* infinite scroll */}
+          <div ref={sentinelRef} className="flex justify-center py-8">
+            {isLoadingMore && (
+              <span className="text-sm text-zinc-400">Loading more...</span>
+            )}
+          </div>
+        </>
+      )}
     </section>
   )
 }

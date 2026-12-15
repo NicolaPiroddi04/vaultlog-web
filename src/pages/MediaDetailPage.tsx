@@ -57,7 +57,7 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
 
                 <div className="space-y-4">
                     <h1 className="text-3xl font-bold text-zinc-100">{item.title}</h1>
-                    <p className="text-zinc-400">Anno: {item.releaseYear ?? 'N/D'}</p>
+                    <p className="text-zinc-400">Anno: {item.releaseDate ?? 'N/D'}</p>
 
                     <button
                         onClick={() => setIsStatusModalOpen(true)}
