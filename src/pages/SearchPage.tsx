@@ -3,8 +3,10 @@ import { useNavigate } from "react-router-dom"
 import { Search, ArrowRight } from "lucide-react"
 import type { MediaEntry, MediaType } from "../types/media"
 import Card from "../components/Card"
-import { MOCK_DISCOVERY, type DiscoverySection } from "../data/mockDiscovery"
+import type { DiscoverySection } from "../data/mockDiscovery"
 import { fetchDiscoveryGames, searchGames } from "../services/igdbService"
+import { fetchDiscoveryMovies, searchMovies } from "../services/tmdbService"
+import { fetchAllDiscoveryManga, searchManga } from "../services/tenraiService"
 
 const MEDIA_TYPE_OPTIONS: { value: MediaType; label: string }[] = [
   { value: "game", label: "Videogiochi" },
@@ -49,6 +51,21 @@ export function SearchPage() {
       anticipated: [],
     }
   )
+  const [movieDiscovery, setMovieDiscovery] = useState<Record<DiscoverySection, MediaEntry[]>>(
+    restored?.movieDiscovery ?? {
+      popular: [],
+      top: [],
+      anticipated: [],
+    }
+  )
+  const [mangaDiscovery, setMangaDiscovery] = useState<Record<DiscoverySection, MediaEntry[]>>(
+    restored?.mangaDiscovery ?? {
+      popular: [],
+      top: [],
+      anticipated: [],
+    }
+  )
+  const [page, setPage] = useState<number>(restored?.page ?? 1)
   const [searchResults, setSearchResults] = useState<MediaEntry[]>(
     restored?.searchResults ?? []
   )
@@ -90,36 +107,81 @@ export function SearchPage() {
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [isDropdownOpen])
 
-  // Sezioni explore che partono quando è selezionato game e non c'è niente in ricerca
+  // Sezioni Explore unificate (Games, Movies, Manga)
   useEffect(() => {
-    if (selectedType !== "game" || submittedQuery.trim() !== "") return
-    if (gameDiscovery.popular.length > 0) return
+    if (submittedQuery.trim() !== "") return
+
+    const alreadyLoaded =
+      (selectedType === "game" && gameDiscovery.popular.length > 0) ||
+      (selectedType === "movie" && movieDiscovery.popular.length > 0) ||
+      (selectedType === "manga" && mangaDiscovery.popular.length > 0)
+
+    if (alreadyLoaded) return
 
     let ignore = false
     setIsLoading(true)
     setError(null)
 
-    Promise.all([
-      fetchDiscoveryGames("popular", 6),
-      fetchDiscoveryGames("top", 6),
-      fetchDiscoveryGames("anticipated", 6),
-    ])
-      .then(([popular, top, anticipated]) => {
-        if (!ignore) setGameDiscovery({ popular, top, anticipated })
-      })
-      .catch((err: Error) => {
-        if (!ignore) setError(err.message)
-      })
-      .finally(() => {
-        if (!ignore) setIsLoading(false)
-      })
+    if (selectedType === "game") {
+      Promise.all([
+        fetchDiscoveryGames("popular", 6),
+        fetchDiscoveryGames("top", 6),
+        fetchDiscoveryGames("anticipated", 6),
+      ])
+        .then(([popular, top, anticipated]) => {
+          if (!ignore) setGameDiscovery({ popular, top, anticipated })
+        })
+        .catch((err: Error) => {
+          if (!ignore) setError(err.message)
+        })
+        .finally(() => {
+          if (!ignore) setIsLoading(false)
+        })
+    } else if (selectedType === "movie") {
+      Promise.all([
+        fetchDiscoveryMovies("popular", 1),
+        fetchDiscoveryMovies("top", 1),
+        fetchDiscoveryMovies("anticipated", 1),
+      ])
+        .then(([popularRes, topRes, anticipatedRes]) => {
+          if (ignore) return
+          setMovieDiscovery({
+            popular: popularRes.items.slice(0, 6),
+            top: topRes.items.slice(0, 6),
+            anticipated: anticipatedRes.items.slice(0, 6),
+          })
+        })
+        .catch((err: Error) => {
+          if (!ignore) setError(err.message)
+        })
+        .finally(() => {
+          if (!ignore) setIsLoading(false)
+        })
+    } else {
+      fetchAllDiscoveryManga(6)
+        .then((res) => {
+          if (!ignore) setMangaDiscovery(res)
+        })
+        .catch((err: Error) => {
+          if (!ignore) setError(err.message)
+        })
+        .finally(() => {
+          if (!ignore) setIsLoading(false)
+        })
+    }
 
     return () => {
       ignore = true
     }
-  }, [selectedType, submittedQuery, gameDiscovery.popular.length])
+  }, [
+    selectedType,
+    submittedQuery,
+    gameDiscovery.popular.length,
+    movieDiscovery.popular.length,
+    mangaDiscovery.popular.length,
+  ])
 
-  // Quando submittedQuery ha del testo parte questo per ricerca
+  // Quando submittedQuery ha del testo parte la ricerca per la categoria attiva
   useEffect(() => {
     const trimmed = submittedQuery.trim()
     if (!trimmed) {
@@ -130,28 +192,26 @@ export function SearchPage() {
 
     if (searchResults.length > 0) return
 
-    if (selectedType !== "game") {
-      setSearchResults(
-        MOCK_DISCOVERY.filter(
-          (item) =>
-            item.entry.type === selectedType &&
-            item.entry.title.toLowerCase().includes(trimmed.toLowerCase())
-        ).map((item) => item.entry)
-      )
-      setHasMore(false)
-      return
-    }
-
     let ignore = false
     setIsLoading(true)
     setError(null)
-    setHasMore(true)
+    setPage(1)
 
-    searchGames(trimmed, PAGE_SIZE, 0)
-      .then((results) => {
+    const fetchInitial =
+      selectedType === "game"
+        ? searchGames(trimmed, PAGE_SIZE, 0).then((items) => ({
+            items,
+            hasMore: items.length === PAGE_SIZE,
+          }))
+        : selectedType === "movie"
+          ? searchMovies(trimmed, 1)
+          : searchManga(trimmed, 1, PAGE_SIZE)
+
+    fetchInitial
+      .then((res) => {
         if (ignore) return
-        setSearchResults(results)
-        setHasMore(results.length === PAGE_SIZE)
+        setSearchResults(res.items)
+        setHasMore(res.hasMore)
       })
       .catch((err: Error) => {
         if (!ignore) setError(err.message || "Search failed.")
@@ -165,28 +225,33 @@ export function SearchPage() {
     }
   }, [selectedType, submittedQuery, searchResults.length])
 
+  // Load more per le 3 categorie
   const loadMoreResults = useCallback(() => {
     const trimmed = submittedQuery.trim()
-    if (
-      selectedType !== "game" ||
-      !trimmed ||
-      isLoading ||
-      isLoadingMore ||
-      !hasMore
-    ) {
-      return
-    }
+    if (!trimmed || isLoading || isLoadingMore || !hasMore) return
 
     setIsLoadingMore(true)
+    const nextPage = page + 1
 
-    searchGames(trimmed, PAGE_SIZE, searchResults.length)
-      .then((nextBatch) => {
+    const fetchNext =
+      selectedType === "game"
+        ? searchGames(trimmed, PAGE_SIZE, searchResults.length).then((items) => ({
+            items,
+            hasMore: items.length === PAGE_SIZE,
+          }))
+        : selectedType === "movie"
+          ? searchMovies(trimmed, nextPage)
+          : searchManga(trimmed, nextPage, PAGE_SIZE)
+
+    fetchNext
+      .then((res) => {
         setSearchResults((prev) => {
           const existingIds = new Set(prev.map((item) => item.id))
-          const uniqueNext = nextBatch.filter((item) => !existingIds.has(item.id))
+          const uniqueNext = res.items.filter((item) => !existingIds.has(item.id))
           return [...prev, ...uniqueNext]
         })
-        setHasMore(nextBatch.length === PAGE_SIZE)
+        if (selectedType !== "game") setPage(nextPage)
+        setHasMore(res.hasMore)
       })
       .catch((err: Error) => {
         setError(err.message || "Failed to load more results.")
@@ -194,7 +259,7 @@ export function SearchPage() {
       .finally(() => {
         setIsLoadingMore(false)
       })
-  }, [selectedType, submittedQuery, isLoading, isLoadingMore, hasMore, searchResults.length])
+  }, [selectedType, submittedQuery, isLoading, isLoadingMore, hasMore, searchResults.length, page])
 
   useEffect(() => {
     const sentinel = sentinelRef.current
@@ -216,6 +281,7 @@ export function SearchPage() {
   function handleSearch(e: React.FormEvent) {
     e.preventDefault()
     setSearchResults([])
+    setPage(1)
     setSubmittedQuery(query.trim())
   }
 
@@ -227,8 +293,11 @@ export function SearchPage() {
         query,
         submittedQuery,
         gameDiscovery,
+        movieDiscovery,
+        mangaDiscovery,
         searchResults,
         hasMore,
+        page,
         scrollY: window.scrollY,
       })
     )
@@ -269,6 +338,7 @@ export function SearchPage() {
                     setQuery("")
                     setSubmittedQuery("")
                     setSearchResults([])
+                    setPage(1)
                   }}
                   className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${
                     selectedType === option.value
@@ -325,6 +395,7 @@ export function SearchPage() {
                 setQuery("")
                 setSubmittedQuery("")
                 setSearchResults([])
+                setPage(1)
               }}
               className="text-sm text-zinc-400 hover:text-zinc-100"
             >
@@ -362,9 +433,9 @@ export function SearchPage() {
             const sectionItems =
               selectedType === "game"
                 ? gameDiscovery[section.id]
-                : MOCK_DISCOVERY.filter(
-                    (item) => item.entry.type === selectedType && item.section === section.id
-                  ).map((item) => item.entry)
+                : selectedType === "movie"
+                  ? movieDiscovery[section.id]
+                  : mangaDiscovery[section.id]
 
             if (sectionItems.length === 0) return null
 

@@ -31,7 +31,7 @@ export function LibrarySectionPage({ mediaList }: LibrarySectionPageProps) {
 
   const scrollKey = `library_section_scroll_${category}_${status}`
 
-  // Ripristina lo scroll quando torni indietro da una scheda dettaglio
+  // Ripristina lo scroll quando torna indietro da una scheda dettaglio
   useEffect(() => {
     const savedScroll = sessionStorage.getItem(scrollKey)
     if (savedScroll) {

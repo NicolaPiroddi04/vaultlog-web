@@ -2,9 +2,11 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import type { MediaEntry, MediaType } from '../types/media'
-import { MOCK_DISCOVERY, type DiscoverySection } from '../data/mockDiscovery'
+import type { DiscoverySection } from '../data/mockDiscovery'
 import Card from '../components/Card'
 import { fetchDiscoveryGames } from '../services/igdbService'
+import { fetchDiscoveryMovies } from '../services/tmdbService'
+import { fetchDiscoveryManga } from '../services/tenraiService'
 
 const SLUG_TO_TYPE: Record<string, MediaType> = {
   games: 'game',
@@ -40,6 +42,7 @@ export function ExploreSectionPage() {
   })
 
   const [items, setItems] = useState<MediaEntry[]>(restored?.items ?? [])
+  const [page, setPage] = useState<number>(restored?.page ?? 1)
   const [isLoading, setIsLoading] = useState(false)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [hasMore, setHasMore] = useState<boolean>(restored?.hasMore ?? true)
@@ -58,31 +61,31 @@ export function ExploreSectionPage() {
     }
   }, [restored])
 
-  // Caricamento iniziale (offset 0) solo se non abbiamo già dati ripristinati
+  // Caricamento iniziale unificato (Games, Movies, Manga)
   useEffect(() => {
     if (!validType || !validSection) return
     if (items.length > 0) return
 
-    if (validType !== 'game') {
-      setItems(
-        MOCK_DISCOVERY.filter(
-          (item) => item.entry.type === validType && item.section === validSection
-        ).map((item) => item.entry)
-      )
-      setHasMore(false)
-      return
-    }
-
     let ignore = false
     setIsLoading(true)
     setError(null)
-    setHasMore(true)
+    setPage(1)
 
-    fetchDiscoveryGames(validSection, PAGE_SIZE, 0)
-      .then((results) => {
+    const fetchInitial =
+      validType === 'game'
+        ? fetchDiscoveryGames(validSection, PAGE_SIZE, 0).then((results) => ({
+            items: results,
+            hasMore: results.length === PAGE_SIZE,
+          }))
+        : validType === 'movie'
+          ? fetchDiscoveryMovies(validSection, 1)
+          : fetchDiscoveryManga(validSection, 1, PAGE_SIZE)
+
+    fetchInitial
+      .then((res) => {
         if (ignore) return
-        setItems(results)
-        setHasMore(results.length === PAGE_SIZE)
+        setItems(res.items)
+        setHasMore(res.hasMore)
       })
       .catch((err: Error) => {
         if (!ignore) setError(err.message || 'Failed to load section.')
@@ -96,30 +99,42 @@ export function ExploreSectionPage() {
     }
   }, [validType, validSection, items.length])
 
-  // Carica il blocco successivo quando arriva in fondo
+  // Caricamento infinito unificato
   const loadMore = useCallback(() => {
-    if (validType !== 'game' || !validSection || isLoading || isLoadingMore || !hasMore) {
+    if (!validType || !validSection || isLoading || isLoadingMore || !hasMore) {
       return
     }
 
     setIsLoadingMore(true)
+    const nextPage = page + 1
 
-    fetchDiscoveryGames(validSection, PAGE_SIZE, items.length)
-      .then((nextBatch) => {
+    const fetchNext =
+      validType === 'game'
+        ? fetchDiscoveryGames(validSection, PAGE_SIZE, items.length).then((results) => ({
+            items: results,
+            hasMore: results.length === PAGE_SIZE,
+          }))
+        : validType === 'movie'
+          ? fetchDiscoveryMovies(validSection, nextPage)
+          : fetchDiscoveryManga(validSection, nextPage, PAGE_SIZE)
+
+    fetchNext
+      .then((res) => {
         setItems((prev) => {
           const existingIds = new Set(prev.map((item) => item.id))
-          const uniqueNext = nextBatch.filter((item) => !existingIds.has(item.id))
+          const uniqueNext = res.items.filter((item) => !existingIds.has(item.id))
           return [...prev, ...uniqueNext]
         })
-        setHasMore(nextBatch.length === PAGE_SIZE)
+        if (validType !== 'game') setPage(nextPage)
+        setHasMore(res.hasMore)
       })
       .catch((err: Error) => {
-        setError(err.message || 'Failed to load more games.')
+        setError(err.message || 'Failed to load more results.')
       })
       .finally(() => {
         setIsLoadingMore(false)
       })
-  }, [validType, validSection, isLoading, isLoadingMore, hasMore, items.length])
+  }, [validType, validSection, isLoading, isLoadingMore, hasMore, items.length, page])
 
   // Osserva lo scroll fino al fondo pagina
   useEffect(() => {
@@ -160,6 +175,7 @@ export function ExploreSectionPage() {
       JSON.stringify({
         items,
         hasMore,
+        page,
         scrollY: window.scrollY,
       })
     )
