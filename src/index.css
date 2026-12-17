@@ -1,1 +1,10 @@
 @import "tailwindcss";
+
+@theme {
+  --color-vault-games: #AA5048;  
+  --color-vault-games-light: #be6e67;
+  --color-vault-movies: #668DB4; 
+  --color-vault-movies-light: #88a6c5; 
+  --color-vault-manga: #E0A15E;    
+  --color-vault-manga-light: #e8ba89; 
+}

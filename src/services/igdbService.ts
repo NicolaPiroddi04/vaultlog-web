@@ -12,6 +12,7 @@ interface IgdbGameRaw {
   screenshots?: { image_id: string }[]
   genres?: { name: string }[]
   platforms?: { name: string }[]
+  videos?: { video_id: string; name?: string }[]
   involved_companies?: {
     developer: boolean
     publisher: boolean
@@ -24,7 +25,7 @@ interface IgdbGameRaw {
 const GAME_FIELDS = `
   fields name, summary, first_release_date,
   cover.image_id, screenshots.image_id, genres.name, platforms.name,
-  involved_companies.developer, involved_companies.publisher, involved_companies.company.name;
+  involved_companies.developer, involved_companies.publisher, involved_companies.company.name, videos.video_id, videos.name;
 `
 
 
@@ -35,6 +36,9 @@ function mapIgdbToGameEntry(raw: IgdbGameRaw): GameEntry {
 
   const platform = raw.platforms?.map((p) => p.name).join(', ')
   const genres = raw.genres?.map((g) => g.name).join(', ') ?? ''
+
+  const trailerId = raw.videos?.[0]?.video_id
+  const trailerUrl = trailerId ? `https://www.youtube.com/embed/${trailerId}` : undefined
 
   const coverUrl = raw.cover?.image_id
     ? `https://images.igdb.com/igdb/image/upload/t_cover_big/${raw.cover.image_id}.jpg`
@@ -56,6 +60,7 @@ function mapIgdbToGameEntry(raw: IgdbGameRaw): GameEntry {
     platform,
     developer,
     publisher,
+    videos: trailerUrl,
     status: 'backlog',
     score: null,
     updatedAt: new Date().toISOString(),

@@ -43,11 +43,21 @@ interface TmdbPagedResponse {
   results: TmdbMovieRaw[]
 }
 
-interface TmdbCreditsResponse {
-  crew: {
-    name: string
-    job: string
-  }[]
+interface TmdbMovieDetailsResponse {
+  credits?: {
+    crew: {
+      name: string
+      job: string
+    }[]
+  }
+  videos?: {
+    results: {
+      key: string
+      site: string
+      type: string
+      official?: boolean
+    }[]
+  }
 }
 
 function mapTmdbToMovieEntry(raw: TmdbMovieRaw): MovieEntry {
@@ -83,34 +93,46 @@ function mapTmdbToMovieEntry(raw: TmdbMovieRaw): MovieEntry {
 }
 
 // Recupera regista e sceneggiatore per un singolo film (usato in MediaDetailPage)
-export async function fetchMovieCredits(
+// Recupera regista, sceneggiatore e trailer YouTube in una sola chiamata
+export async function fetchMovieDetails(
   tmdbId: string | number
-): Promise<{ director?: string; screenwriter?: string }> {
+): Promise<{ director?: string; screenwriter?: string; videos?: string }> {
   const cleanId = String(tmdbId).replace(/^tmdb-/, '')
-  const url = new URL(`${TMDB_BASE_URL}/movie/${cleanId}/credits`)
+  const url = new URL(`${TMDB_BASE_URL}/movie/${cleanId}`)
   url.searchParams.set('api_key', TMDB_API_KEY)
+  url.searchParams.set('language', 'en-US')
+  url.searchParams.set('append_to_response', 'credits,videos')
 
   const res = await fetch(url.toString())
   if (!res.ok) return {}
 
-  const data = (await res.json()) as TmdbCreditsResponse
+  const data = (await res.json()) as TmdbMovieDetailsResponse
 
-  const directors = data.crew
-    .filter((person) => person.job === 'Director')
-    .map((person) => person.name)
+  const directors =
+    data.credits?.crew
+      .filter((person) => person.job === 'Director')
+      .map((person) => person.name) ?? []
 
-  const writers = data.crew
-    .filter((person) => person.job === 'Screenplay' || person.job === 'Writer')
-    .map((person) => person.name)
+  const writers =
+    data.credits?.crew
+      .filter((person) => person.job === 'Screenplay' || person.job === 'Writer')
+      .map((person) => person.name) ?? []
 
-  // Rimuove eventuali duplicati (es. chi è accreditato sia Writer che Screenplay)
   const uniqueWriters = Array.from(new Set(writers))
+
+  const videoResults = data.videos?.results ?? []
+  const trailer =
+    videoResults.find(
+      (v) => v.site === 'YouTube' && v.type === 'Trailer' && v.official
+    ) ?? videoResults.find((v) => v.site === 'YouTube' && v.type === 'Trailer')
 
   return {
     director: directors.length > 0 ? directors.join(', ') : undefined,
     screenwriter: uniqueWriters.length > 0 ? uniqueWriters.join(', ') : undefined,
+    videos: trailer ? `https://www.youtube.com/embed/${trailer.key}` : undefined,
   }
 }
+
 
 async function fetchTmdb(endpoint: string, params: Record<string, string | number> = {}) {
   const url = new URL(`${TMDB_BASE_URL}${endpoint}`)
@@ -152,3 +174,4 @@ export async function fetchDiscoveryMovies(section: DiscoverySection, page = 1) 
 
   return fetchTmdb(endpointBySection[section], { page })
 }
+

@@ -17,6 +17,7 @@ interface BaseMediaEntry {
 
 export interface GameEntry extends BaseMediaEntry {
   type: 'game'
+  videos?: string
   platform?: string
   publisher?: string
   developer?: string
@@ -24,6 +25,7 @@ export interface GameEntry extends BaseMediaEntry {
 
 export interface MovieEntry extends BaseMediaEntry {
   type: 'movie'
+  videos?: string
   director?: string
   screenwriter?: string
 }
