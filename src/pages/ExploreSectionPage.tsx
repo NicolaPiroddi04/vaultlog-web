@@ -158,11 +158,11 @@ export function ExploreSectionPage() {
   if (!validType || !validSection) {
     return (
       <div className="space-y-4">
-        <p className="text-zinc-400">Section not found.</p>
+        <p className="text-zinc-400 ">Section not found.</p>
         <button
           type="button"
           onClick={() => navigate('/search')}
-          className="text-sm text-zinc-200 underline"
+          className="text-sm text-zinc-200 underline cursor-pointer"
         >
           Back to Explore
         </button>
@@ -194,7 +194,7 @@ export function ExploreSectionPage() {
         <button
           type="button"
           onClick={() => navigate('/search')}
-          className="inline-flex w-fit items-center gap-2 text-sm text-zinc-400 hover:text-zinc-100"
+          className="inline-flex w-fit items-center gap-2 text-sm text-zinc-400 hover:text-zinc-100 cursor-pointer"
         >
           <ArrowLeft className="size-4" />
           <span>Back to Explore</span>

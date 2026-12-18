@@ -8,6 +8,7 @@ import { ExploreSectionPage } from './pages/ExploreSectionPage'
 import { useEffect, useState } from 'react'
 import type { MediaEntry } from './types/media'
 import { INITIAL_MOCK_MEDIA } from './data/mockMedia'
+import BottomDock from './components/BottomDock'
 
 function RootRedirect() {
   const lastSection = localStorage.getItem('vaultlog_last_section') || '/games'
@@ -55,7 +56,7 @@ function App() {
       <div className="min-h-screen bg-zinc-950 text-zinc-100">
         <Navbar />
 
-        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <main className="mx-auto max-w-7xl px-4 pb-28 py-8 sm:px-6">
           <Routes>
             <Route path="/" element={<RootRedirect />} />
             <Route path="/games" element={<LibraryPage category="game" mediaList={mediaList} />} />
@@ -69,6 +70,7 @@ function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
+        <BottomDock />
       </div>
     </BrowserRouter>
   )

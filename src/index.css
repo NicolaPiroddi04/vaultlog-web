@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+html {
+  scrollbar-gutter: stable;
+}
+
 @theme {
   --color-vault-games: #AA5048;  
   --color-vault-games-light: #be6e67;

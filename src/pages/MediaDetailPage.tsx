@@ -76,7 +76,7 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
         return (
             <div className="space-y-4">
                 <p className="text-zinc-400">Media Not Found</p>
-                <button onClick={() => navigate(-1)} className="text-sm text-zinc-200 underline">
+                <button onClick={() => navigate(-1)} className="text-sm text-zinc-200 underline cursor-pointer">
                     Go Back
                 </button>
             </div>
@@ -120,7 +120,7 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
                         <button
                             type="button"
                             onClick={() => navigate(-1)}
-                            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-zinc-950/60 px-3.5 py-1.5 text-zinc-200 backdrop-blur-md transition hover:bg-zinc-900"
+                            className="inline-flex items-center cursor-pointer gap-2 rounded-full border border-white/10 bg-zinc-950/60 px-3.5 py-1.5 text-zinc-200 backdrop-blur-md transition hover:bg-zinc-900"
                         >
                             <ArrowLeft />
                             <span>Back</span>
@@ -261,7 +261,7 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
 
                     <button
                         onClick={() => setIsStatusModalOpen(true)}
-                        className={`inline-flex items-center gap-2 rounded-lg border ${TYPE_BG[item.type]} px-4 py-2 my-6 font-medium transition-transform duration-300 ease-in-out hover:scale-105`}
+                        className={`inline-flex items-center gap-2 rounded-lg border ${TYPE_BG[item.type]} cursor-pointer px-4 py-2 my-6 font-medium transition-transform duration-300 ease-in-out hover:scale-105`}
                     >
                         {isInLibrary ? (
                             <>

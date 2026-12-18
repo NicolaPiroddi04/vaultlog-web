@@ -45,6 +45,12 @@ export function SearchPage() {
     return "game"
   })
 
+  useEffect(() => {
+    const sectionPath = `/${CATEGORY_SLUG[selectedType]}`
+    localStorage.setItem("vaultlog_last_section", sectionPath)
+    window.dispatchEvent(new CustomEvent("vaultlog:type-change", { detail: selectedType }))
+  }, [selectedType])
+
   const [gameDiscovery, setGameDiscovery] = useState<Record<DiscoverySection, MediaEntry[]>>(
     restored?.gameDiscovery ?? {
       popular: [],
@@ -317,12 +323,12 @@ export function SearchPage() {
           Discover, Experience, Rank
         </h1>
         <p className="text-sm text-zinc-400">
-          Cerca videogiochi, film o manga e assegnagli un punteggio da 0 a 100.
+          Search, track, and score every game, movie, and manga you care about.
         </p>
       </div>
 
       {/* Barra di ricerca unificata */}
-      <div className="mx-auto flex h-12 max-w-xl items-center rounded-full border border-zinc-800 bg-zinc-900/80">
+      <div className="sticky top-4 z-40 mx-auto flex h-12 max-w-xl items-center rounded-full border border-zinc-800 bg-zinc-900/80 shadow-xl shadow-black/40 backdrop-blur-md">
         <div
           ref={dropdownRef}
           className={`relative flex h-full items-center rounded-l-full transition-colors ${activeOption ? TYPE_BG[activeOption.value] : 'bg-zinc-800'
@@ -331,11 +337,11 @@ export function SearchPage() {
           <button
             type="button"
             onClick={() => setIsDropdownOpen((prev) => !prev)}
-            className="flex h-full items-center px-4 text-sm font-medium text-zinc-950 transition hover:opacity-80"
+            className="flex cursor-pointer h-full items-center px-4 text-sm font-medium text-zinc-950 transition hover:opacity-80"
           >
             {activeOption?.label} ▾
           </button>
-
+          
           {isDropdownOpen && (
             <div className="absolute left-0 top-full z-30 mt-3 w-44 rounded-xl border border-zinc-800 bg-zinc-900 p-1.5 shadow-xl">
               {MEDIA_TYPE_OPTIONS.map((option) => (
@@ -350,7 +356,7 @@ export function SearchPage() {
                     setSearchResults([])
                     setPage(1)
                   }}
-                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${selectedType === option.value
+                  className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${selectedType === option.value
                     ? "bg-zinc-800 font-medium text-white"
                     : "text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200"
                     }`}
@@ -372,7 +378,7 @@ export function SearchPage() {
           />
           <button
             type="submit"
-            className="flex items-center rounded-r-full px-4 py-3 text-zinc-400 hover:text-zinc-100"
+            className="flex cursor-pointer items-center rounded-r-full px-4 py-3 text-zinc-400 hover:text-zinc-100"
           >
             <Search className="size-5" />
           </button>
@@ -468,7 +474,7 @@ export function SearchPage() {
                       onClick={() =>
                         navigate(`/search/${CATEGORY_SLUG[selectedType]}/${section.id}`)
                       }
-                      className="flex items-center gap-2 text-sm font-semibold text-zinc-300 hover:text-white"
+                      className="flex items-center cursor-pointer gap-2 text-sm font-semibold text-zinc-300 hover:text-white"
                     >
                       <span>View All</span>
                       <ArrowRight className="size-5 text-zinc-400" />

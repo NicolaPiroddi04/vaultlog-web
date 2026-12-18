@@ -39,7 +39,7 @@ export default function LogMenu({ item, onClose, onConfirm, onRemove }: LogMenuP
                             <button
                                 key={statusOption}
                                 onClick={() => setStatus(statusOption)}
-                                className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors ${isActive
+                                className={`flex items-center cursor-pointer justify-between rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors ${isActive
                                     ? `${TYPE_BORDER[item.type]} bg-zinc-900 text-white`
                                     : 'border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
                                     }`}
@@ -65,13 +65,13 @@ export default function LogMenu({ item, onClose, onConfirm, onRemove }: LogMenuP
                                 onRemove(item.id)
                                 onClose()
                             }}
-                            className="flex justify-center gap-2 w-full rounded-2xl border border-white mt-10 px-4 py-3 transition-transform duration-300 ease-in-out hover:scale-105"
+                            className="flex justify-center cursor-pointer gap-2 w-full rounded-2xl border border-white mt-10 px-4 py-3 transition-transform duration-300 ease-in-out hover:scale-105"
                         >
                             <Trash />
                             Remove
                         </button>
                     )}
-                    <button className={`flex justify-center font-medium gap-2 w-full rounded-2xl border ${TYPE_BG[item.type]} mt-10 px-4 py-3 transition-transform duration-300 ease-in-out hover:scale-105`}
+                    <button className={`flex justify-center cursor-pointer font-medium gap-2 w-full rounded-2xl border ${TYPE_BG[item.type]} mt-10 px-4 py-3 transition-transform duration-300 ease-in-out hover:scale-105`}
                         type="button" onClick={() => {
                             onConfirm({
                                 ...item,
