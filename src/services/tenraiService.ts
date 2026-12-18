@@ -10,6 +10,7 @@ interface TenraiMangaRaw {
   type?: string | null
   status?: string
   synopsis?: string | null
+  chapters?: number
   published?: {
     from?: string | null
   }
@@ -67,6 +68,7 @@ function mapTenraiToMangaEntry(raw: TenraiMangaRaw): MangaEntry {
     title,
     releaseDate: Number.isNaN(releaseDate) ? undefined : releaseDate,
     coverUrl,
+    chapters: raw.chapters ?? undefined,
     about: raw.synopsis ?? '',
     genres: raw.genres?.map((g) => g.name).join(', ') ?? '',
     author: uniqueAuthors.length > 0 ? uniqueAuthors.join(', ') : undefined,

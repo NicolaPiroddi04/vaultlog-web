@@ -3,8 +3,8 @@ import type { MediaStatus, MediaType } from '../types/media'
 import Card from '../components/Card'
 import { MEDIA_STATUS_LABELS } from '../types/media'
 import type { MediaEntry } from '../types/media'
-
-import { CircleCheck, CirclePlay, TimerReset, CirclePause, OctagonX, ArrowRight, type LucideIcon } from 'lucide-react'
+import StatusIcon from '../components/StatusIcon'
+import { ArrowRight} from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
 interface LibraryPageProps {
@@ -22,14 +22,6 @@ const CATEGORY_SLUG: Record<MediaType, string> = {
   game: 'games',
   movie: 'movies',
   manga: 'manga',
-}
-
-const STATUS_ICONS: Record<MediaStatus, LucideIcon> = {
-  completed: CircleCheck,
-  in_progress: CirclePlay,
-  backlog: TimerReset,
-  paused: CirclePause,
-  dropped: OctagonX,
 }
 
 export function LibraryPage({ category, mediaList }: LibraryPageProps) {
@@ -73,8 +65,6 @@ export function LibraryPage({ category, mediaList }: LibraryPageProps) {
 
           if (statusItems.length === 0) return null
 
-          const StatusIcon = STATUS_ICONS[status]
-
           return (
             <div
               key={status}
@@ -85,7 +75,7 @@ export function LibraryPage({ category, mediaList }: LibraryPageProps) {
               <div className="relative z-10">
                 <div className="flex justify-between p-4">
                   <div className="flex items-center gap-2">
-                    <StatusIcon className="size-5 text-zinc-400" />
+                    <StatusIcon status={status} />
                     <span className="font-bold">{MEDIA_STATUS_LABELS[status]}</span>
                   </div>
 

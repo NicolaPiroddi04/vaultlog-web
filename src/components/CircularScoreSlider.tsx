@@ -123,15 +123,16 @@ export default function CircularScoreSlider({ value, onChange }: CircularScoreSl
         </text>
       </svg>
 
-      {value !== null && (
-        <button
-          type="button"
-          onClick={() => onChange(null)}
-          className="text-xs text-zinc-400 underline hover:text-zinc-200"
-        >
-          Rimuovi voto (N/D)
-        </button>
-      )}
+       <button
+        type="button"
+        onClick={() => onChange(null)}
+        disabled={value === null}
+        className={`text-xs text-zinc-400 underline hover:text-zinc-200 ${
+          value === null ? 'invisible pointer-events-none' : ''
+        }`}
+      >
+        Remove score (N/D)
+      </button>
     </div>
   )
 }

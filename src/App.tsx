@@ -15,7 +15,7 @@ function RootRedirect() {
 }
 
 function App() {
-  const STORAGE_KEY = 'vaultlog_media_v4'
+  const STORAGE_KEY = 'vaultlog_media_v7'
 
   //recupera la medialist salvata in locale
   const [mediaList, setMediaList] = useState<MediaEntry[]>(() => {

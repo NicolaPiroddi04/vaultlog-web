@@ -2,23 +2,18 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { MEDIA_STATUS_LABELS, type MediaEntry, type MediaType, type MovieEntry } from "../types/media";
 import { fetchMovieDetails } from "../services/tmdbService";
-import { BookmarkPlus, BookmarkCheck, ArrowLeft, BuildingComplex, Users } from 'lucide-react';
+import { BookmarkPlus, BookmarkCheck, ArrowLeft, BuildingComplex, Users, Clock, ListOrdered, Info } from 'lucide-react';
 import { CiMobile2 } from "react-icons/ci";
 import { BsNintendoSwitch, BsPcDisplay } from "react-icons/bs";
 import { FaPlaystation, FaXbox } from "react-icons/fa";
 import LogMenu from "../components/LogMenu";
+import {TYPE_BG} from '../constants/mediaStyles'
 
 interface MediaDetailPageProps {
     mediaList: MediaEntry[]
     onUpdateMedia: (updated: MediaEntry) => void
     onAddMedia: (newEntry: MediaEntry) => void
     onRemoveMedia: (removed: string) => void
-}
-
-const TYPE_ACCENT: Record<MediaType, string> = {
-  game: "bg-vault-games text-black hover:bg-vault-games-light",
-  movie: "bg-vault-movies text-black  hover:bg-vault-movies-light",
-  manga: "bg-vault-manga text-black  hover:bg-vault-manga-light",
 }
 
 export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemoveMedia }: MediaDetailPageProps) {
@@ -31,6 +26,7 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
         director?: string
         screenwriter?: string
         videos?: string
+        duration?: number
     }>({})
 
     const itemPreview = (location.state as { previewItem?: MediaEntry } | null)?.previewItem
@@ -55,8 +51,8 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
     }, [baseItem])
 
     useEffect(() => {
-    window.scrollTo(0, 0)
-}, [id])
+        window.scrollTo(0, 0)
+    }, [id])
 
     function formatReleaseDate(timestamp?: number) {
         if (!timestamp) return "N/D"
@@ -65,6 +61,15 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
             month: "long",
             year: "numeric",
         })
+    }
+
+    function formatDuration(duration?: number) {
+        if (!duration) return "N/D"
+        const h = Math.floor(duration / 60)
+        const m = duration % 60
+        if (h === 0) return `${m}m`
+        if (m === 0) return `${h}h`
+        return `${h}h ${m}m`
     }
 
     if (!baseItem) {
@@ -81,11 +86,12 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
     const item: MediaEntry =
         baseItem.type === "movie"
             ? ({
-                  ...baseItem,
-                  director: baseItem.director ?? movieDetails.director,
-                  screenwriter: baseItem.screenwriter ?? movieDetails.screenwriter,
-                  videos: baseItem.videos ?? movieDetails.videos,
-              } satisfies MovieEntry)
+                ...baseItem,
+                director: baseItem.director ?? movieDetails.director,
+                screenwriter: baseItem.screenwriter ?? movieDetails.screenwriter,
+                videos: baseItem.videos ?? movieDetails.videos,
+                duration: baseItem.duration ?? movieDetails.duration,
+            } satisfies MovieEntry)
             : baseItem
 
     const backdropSrc = item.bannerUrl || item.coverUrl
@@ -99,9 +105,8 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
                     <img
                         src={backdropSrc}
                         alt=""
-                        className={`h-full w-full object-cover object-center ${
-                            isFallbackBlur ? "scale-110 opacity-35 blur-2xl" : "opacity-55"
-                        }`}
+                        className={`h-full w-full object-cover object-center ${isFallbackBlur ? "scale-110 opacity-35 blur-2xl" : "opacity-55"
+                            }`}
                     />
 
                     {/* Sfumatura verticale (dissolve nel background della pagina) */}
@@ -117,7 +122,7 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
                             onClick={() => navigate(-1)}
                             className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-zinc-950/60 px-3.5 py-1.5 text-zinc-200 backdrop-blur-md transition hover:bg-zinc-900"
                         >
-                            <ArrowLeft  />
+                            <ArrowLeft />
                             <span>Back</span>
                         </button>
                     </div>
@@ -142,7 +147,7 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
                     <h1 className="text-5xl font-bold text-zinc-100 mb-6">{item.title}</h1>
 
                     {item.genres && (
-                        <div className="flex flex-wrap gap-2 ">
+                        <div className="flex flex-wrap gap-2 mb-6 ">
                             {item.genres.split(",").map((genre) => (
                                 <div key={genre} className="rounded-full bg-zinc-800 border border-zinc-600 px-4 py-1">
                                     {genre.trim()}
@@ -154,7 +159,7 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
                     {item.type === "game" && item.platform && (() => {
                         const p = item.platform.toLowerCase()
                         return (
-                            <div className="flex items-center gap-2 text-zinc-400 my-6">
+                            <div className="flex items-center gap-2 text-zinc-400 mb-6">
                                 {(p.includes("playstation") || p.includes("ps")) && (
                                     <div className="p-1.5 rounded-md bg-[#133F80] text-zinc-100">
                                         <FaPlaystation className="size-6" title="PlayStation" />
@@ -184,7 +189,7 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
                         )
                     })()}
 
-                    
+
 
                     {/* Metadati Giochi */}
                     {item.type === "game" && item.publisher && (
@@ -204,6 +209,14 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
                     )}
 
                     {/* Metadati Film */}
+                    {item.type === "movie" && item.duration && (
+                        <div className="flex gap-2">
+                            <Clock />
+                            <span className="font-bold">Duration:</span>
+                            <span className="font-[350]">{formatDuration(item.duration)}</span>
+                        </div>
+                    )}
+
                     {item.type === "movie" && item.director && (
                         <div className="flex gap-2">
                             <Users />
@@ -221,6 +234,21 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
                     )}
 
                     {/* Metadati Manga */}
+                    {item.type === "manga" && item.chapters && (
+                        <div className="flex gap-2">
+                            <ListOrdered />
+                            <span className="font-bold">Chapters:</span>
+                            <span className="font-[350]">{item.chapters}</span>
+                        </div>
+                    )}
+
+                    {item.type === "manga" && item.writeStatus && (
+                        <div className="flex gap-2">
+                            <Info />
+                            <span className="font-bold">Status:</span>
+                            <span className="font-[350]">{item.writeStatus}</span>
+                        </div>
+                    )}
                     {item.type === "manga" && item.author && (
                         <div className="flex gap-2">
                             <Users />
@@ -229,21 +257,15 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
                         </div>
                     )}
 
-                    {item.type === "manga" && item.writeStatus && (
-                        <div className="flex gap-2">
-                            <BuildingComplex />
-                            <span className="font-bold">Status:</span>
-                            <span className="font-[350]">{item.writeStatus}</span>
-                        </div>
-                    )}
+
 
                     <button
                         onClick={() => setIsStatusModalOpen(true)}
-                        className={`inline-flex items-center gap-2 rounded-lg border border-zinc-700 ${TYPE_ACCENT[item.type]} px-4 py-2 my-6 font-medium hover:border-zinc-500`}
+                        className={`inline-flex items-center gap-2 rounded-lg border ${TYPE_BG[item.type]} px-4 py-2 my-6 font-medium transition-transform duration-300 ease-in-out hover:scale-105`}
                     >
                         {isInLibrary ? (
                             <>
-                                <BookmarkCheck/>
+                                <BookmarkCheck />
                                 <span>{MEDIA_STATUS_LABELS[item.status]}</span>
                             </>
                         ) : (

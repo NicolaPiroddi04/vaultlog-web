@@ -26,12 +26,14 @@ export interface GameEntry extends BaseMediaEntry {
 export interface MovieEntry extends BaseMediaEntry {
   type: 'movie'
   videos?: string
+  duration?: number
   director?: string
   screenwriter?: string
 }
 
 export interface MangaEntry extends BaseMediaEntry {
   type: 'manga'
+  chapters?: number
   author?: string
   writeStatus?: string
 }

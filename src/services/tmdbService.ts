@@ -44,6 +44,7 @@ interface TmdbPagedResponse {
 }
 
 interface TmdbMovieDetailsResponse {
+  runtime?: number
   credits?: {
     crew: {
       name: string
@@ -57,7 +58,7 @@ interface TmdbMovieDetailsResponse {
       type: string
       official?: boolean
     }[]
-  }
+  } 
 }
 
 function mapTmdbToMovieEntry(raw: TmdbMovieRaw): MovieEntry {
@@ -96,7 +97,7 @@ function mapTmdbToMovieEntry(raw: TmdbMovieRaw): MovieEntry {
 // Recupera regista, sceneggiatore e trailer YouTube in una sola chiamata
 export async function fetchMovieDetails(
   tmdbId: string | number
-): Promise<{ director?: string; screenwriter?: string; videos?: string }> {
+): Promise<{ director?: string; screenwriter?: string; videos?: string; duration?: number }> {
   const cleanId = String(tmdbId).replace(/^tmdb-/, '')
   const url = new URL(`${TMDB_BASE_URL}/movie/${cleanId}`)
   url.searchParams.set('api_key', TMDB_API_KEY)
@@ -127,6 +128,7 @@ export async function fetchMovieDetails(
     ) ?? videoResults.find((v) => v.site === 'YouTube' && v.type === 'Trailer')
 
   return {
+    duration: data.runtime && data.runtime > 0 ? data.runtime : undefined,
     director: directors.length > 0 ? directors.join(', ') : undefined,
     screenwriter: uniqueWriters.length > 0 ? uniqueWriters.join(', ') : undefined,
     videos: trailer ? `https://www.youtube.com/embed/${trailer.key}` : undefined,

@@ -4,20 +4,21 @@ import { Search, ArrowRight } from "lucide-react"
 import type { MediaEntry, MediaType } from "../types/media"
 import Card from "../components/Card"
 import type { DiscoverySection } from "../data/mockDiscovery"
+import { TYPE_BG, TYPE_GRADIENT } from "../constants/mediaStyles"
 import { fetchDiscoveryGames, searchGames } from "../services/igdbService"
 import { fetchDiscoveryMovies, searchMovies } from "../services/tmdbService"
 import { fetchAllDiscoveryManga, searchManga } from "../services/tenraiService"
 
 const MEDIA_TYPE_OPTIONS: { value: MediaType; label: string }[] = [
-  { value: "game", label: "Videogiochi" },
-  { value: "movie", label: "Film" },
+  { value: "game", label: "Videogames" },
+  { value: "movie", label: "Movies" },
   { value: "manga", label: "Manga" },
 ]
 
 const DISCOVERY_SECTIONS: { id: DiscoverySection; label: string }[] = [
-  { id: "popular", label: "Popolari del momento" },
-  { id: "top", label: "Più votati di sempre" },
-  { id: "anticipated", label: "Più attesi" },
+  { id: "popular", label: "Most popular right now" },
+  { id: "top", label: "Best rated of all time" },
+  { id: "anticipated", label: "Most anticipated" },
 ]
 
 const CATEGORY_SLUG: Record<MediaType, string> = {
@@ -200,9 +201,9 @@ export function SearchPage() {
     const fetchInitial =
       selectedType === "game"
         ? searchGames(trimmed, PAGE_SIZE, 0).then((items) => ({
-            items,
-            hasMore: items.length === PAGE_SIZE,
-          }))
+          items,
+          hasMore: items.length === PAGE_SIZE,
+        }))
         : selectedType === "movie"
           ? searchMovies(trimmed, 1)
           : searchManga(trimmed, 1, PAGE_SIZE)
@@ -236,9 +237,9 @@ export function SearchPage() {
     const fetchNext =
       selectedType === "game"
         ? searchGames(trimmed, PAGE_SIZE, searchResults.length).then((items) => ({
-            items,
-            hasMore: items.length === PAGE_SIZE,
-          }))
+          items,
+          hasMore: items.length === PAGE_SIZE,
+        }))
         : selectedType === "movie"
           ? searchMovies(trimmed, nextPage)
           : searchManga(trimmed, nextPage, PAGE_SIZE)
@@ -305,10 +306,15 @@ export function SearchPage() {
   }
 
   return (
-    <section className="space-y-6">
+    <section className="relative space-y-6">
+      <div
+        className={`pointer-events-none absolute inset-x-0 -top-6 h-80 transition-colors duration-500 ${TYPE_GRADIENT[selectedType]
+          }`}
+      />
+
       <div className="flex flex-col gap-1 border-b border-zinc-800/80 pb-4">
         <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
-          Esplora e Aggiungi
+          Discover, Experience, Rank
         </h1>
         <p className="text-sm text-zinc-400">
           Cerca videogiochi, film o manga e assegnagli un punteggio da 0 a 100.
@@ -317,11 +323,15 @@ export function SearchPage() {
 
       {/* Barra di ricerca unificata */}
       <div className="mx-auto flex h-12 max-w-xl items-center rounded-full border border-zinc-800 bg-zinc-900/80">
-        <div ref={dropdownRef} className="relative px-4">
+        <div
+          ref={dropdownRef}
+          className={`relative flex h-full items-center rounded-l-full transition-colors ${activeOption ? TYPE_BG[activeOption.value] : 'bg-zinc-800'
+            }`}
+        >
           <button
             type="button"
             onClick={() => setIsDropdownOpen((prev) => !prev)}
-            className="text-sm font-medium text-zinc-200 hover:text-white"
+            className="flex h-full items-center px-4 text-sm font-medium text-zinc-950 transition hover:opacity-80"
           >
             {activeOption?.label} ▾
           </button>
@@ -340,11 +350,10 @@ export function SearchPage() {
                     setSearchResults([])
                     setPage(1)
                   }}
-                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${
-                    selectedType === option.value
-                      ? "bg-zinc-800 font-medium text-white"
-                      : "text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200"
-                  }`}
+                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${selectedType === option.value
+                    ? "bg-zinc-800 font-medium text-white"
+                    : "text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200"
+                    }`}
                 >
                   {option.label}
                 </button>
@@ -353,14 +362,12 @@ export function SearchPage() {
           )}
         </div>
 
-        <div className="h-5 w-px bg-zinc-800" />
-
         <form onSubmit={handleSearch} className="flex flex-1 items-center">
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Cerca ${activeOption?.label.toLowerCase()}...`}
+            placeholder={`Search ${activeOption?.label.toLowerCase()}...`}
             className="flex-1 bg-transparent px-4 py-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
           />
           <button
@@ -371,6 +378,10 @@ export function SearchPage() {
           </button>
         </form>
       </div>
+
+
+
+
 
       {error && (
         <div className="rounded-xl border border-red-900/60 bg-red-950/30 p-4 text-sm text-red-300">

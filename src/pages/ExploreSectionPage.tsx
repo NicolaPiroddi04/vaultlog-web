@@ -7,6 +7,7 @@ import Card from '../components/Card'
 import { fetchDiscoveryGames } from '../services/igdbService'
 import { fetchDiscoveryMovies } from '../services/tmdbService'
 import { fetchDiscoveryManga } from '../services/tenraiService'
+import { TYPE_GRADIENT } from '../constants/mediaStyles'
 
 const SLUG_TO_TYPE: Record<string, MediaType> = {
   games: 'game',
@@ -183,7 +184,12 @@ export function ExploreSectionPage() {
   }
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-6 relative">
+      <div
+              className={`pointer-events-none absolute inset-x-0 -top-6 h-80 transition-colors duration-500 ${TYPE_GRADIENT[validType]
+                }`}
+            />
+
       <div className="flex flex-col gap-3 border-b border-zinc-800/80 pb-4">
         <button
           type="button"

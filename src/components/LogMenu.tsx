@@ -1,7 +1,9 @@
 import { useState } from "react"
-import { MEDIA_STATUS_LABELS, type MediaEntry, type MediaStatus } from "../types/media"
+import { MEDIA_STATUS_LABELS, type MediaEntry, type MediaStatus, type MediaType } from "../types/media"
 import CircularScoreSlider from "./CircularScoreSlider"
 import { Trash, Pencil, BookmarkPlus } from 'lucide-react';
+import StatusIcon from '../components/StatusIcon'
+import {TYPE_BG, TYPE_BORDER} from '../constants/mediaStyles'
 
 
 interface LogMenuProps {
@@ -12,6 +14,7 @@ interface LogMenuProps {
 }
 
 const STATUS_ORDER: MediaStatus[] = ['completed', 'in_progress', 'backlog', 'paused', 'dropped']
+
 
 
 export default function LogMenu({ item, onClose, onConfirm, onRemove }: LogMenuProps) {
@@ -27,7 +30,7 @@ export default function LogMenu({ item, onClose, onConfirm, onRemove }: LogMenuP
                 onClick={(e) => e.stopPropagation()}
                 className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl space-y-4"
             >
-                <h2 className="text-lg font-bold text-zinc-100">Seleziona stato</h2>
+                <h2 className="text-lg font-bold text-zinc-100">Add to Library</h2>
 
                 <div className="flex flex-col gap-2">
                     {STATUS_ORDER.map((statusOption) => {
@@ -37,12 +40,15 @@ export default function LogMenu({ item, onClose, onConfirm, onRemove }: LogMenuP
                                 key={statusOption}
                                 onClick={() => setStatus(statusOption)}
                                 className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors ${isActive
-                                    ? 'border-zinc-400 bg-zinc-800 text-white'
+                                    ? `${TYPE_BORDER[item.type]} bg-zinc-900 text-white`
                                     : 'border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
                                     }`}
                             >
-                                <span> {MEDIA_STATUS_LABELS[statusOption]}</span>
-                                {isActive && <span className="text-xs text-zinc-300">Attuale</span>}
+                                <div className="flex gap-2">
+                                    <StatusIcon status={statusOption} />
+                                    <span> {MEDIA_STATUS_LABELS[statusOption]}</span>
+                                </div>
+                                {isActive && <span className="text-xs text-zinc-300">Current</span>}
                             </button>
                         )
                     })}
@@ -51,7 +57,7 @@ export default function LogMenu({ item, onClose, onConfirm, onRemove }: LogMenuP
                 <CircularScoreSlider value={score}
                     onChange={(newScore) => setScore(newScore)}
                 />
-                <div className="flex justify-between gap-6">
+                <div className="flex justify-between gap-6 -mt-8">
                     {onRemove && (
                         <button
                             type="button"
@@ -59,13 +65,13 @@ export default function LogMenu({ item, onClose, onConfirm, onRemove }: LogMenuP
                                 onRemove(item.id)
                                 onClose()
                             }}
-                            className="flex justify-center gap-2 w-full rounded-2xl border border-rose-500/30 bg-rose-500/10 mt-10 px-4 py-3"
+                            className="flex justify-center gap-2 w-full rounded-2xl border border-white mt-10 px-4 py-3 transition-transform duration-300 ease-in-out hover:scale-105"
                         >
                             <Trash />
                             Remove
                         </button>
                     )}
-                    <button className="flex justify-center gap-2 w-full rounded-2xl border border-zinc-800 bg-zinc-900 mt-10 px-4 py-3"
+                    <button className={`flex justify-center font-medium gap-2 w-full rounded-2xl border ${TYPE_BG[item.type]} mt-10 px-4 py-3 transition-transform duration-300 ease-in-out hover:scale-105`}
                         type="button" onClick={() => {
                             onConfirm({
                                 ...item,
