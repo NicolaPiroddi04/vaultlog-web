@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import type { MediaEntry } from './types/media'
 import { INITIAL_MOCK_MEDIA } from './data/mockMedia'
 import BottomDock from './components/BottomDock'
+import { Toast } from './components/Toast'
 
 function RootRedirect() {
   const lastSection = localStorage.getItem('vaultlog_last_section') || '/games'
@@ -71,6 +72,7 @@ function App() {
           </Routes>
         </main>
         <BottomDock />
+        <Toast />
       </div>
     </BrowserRouter>
   )

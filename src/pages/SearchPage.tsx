@@ -8,6 +8,7 @@ import { TYPE_BG, TYPE_GRADIENT } from "../constants/mediaStyles"
 import { fetchDiscoveryGames, searchGames } from "../services/igdbService"
 import { fetchDiscoveryMovies, searchMovies } from "../services/tmdbService"
 import { fetchAllDiscoveryManga, searchManga } from "../services/tenraiService"
+import { HorizontalCarousel } from "../components/HorizontalCarousel"
 
 const MEDIA_TYPE_OPTIONS: { value: MediaType; label: string }[] = [
   { value: "game", label: "Videogames" },
@@ -313,10 +314,7 @@ export function SearchPage() {
 
   return (
     <section className="relative space-y-6">
-      <div
-        className={`pointer-events-none absolute inset-x-0 -top-6 h-80 transition-colors duration-500 ${TYPE_GRADIENT[selectedType]
-          }`}
-      />
+      <div className={`pointer-events-none absolute inset-x-0 -top-10 h-80 transition-colors duration-500 ${TYPE_GRADIENT[selectedType]}`} />
 
       <div className="flex flex-col gap-1 border-b border-zinc-800/80 pb-4">
         <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
@@ -328,7 +326,7 @@ export function SearchPage() {
       </div>
 
       {/* Barra di ricerca unificata */}
-      <div className="sticky top-4 z-40 mx-auto flex h-12 max-w-xl items-center rounded-full border border-zinc-800 bg-zinc-900/80 shadow-xl shadow-black/40 backdrop-blur-md">
+      <div className="sticky top-4 z-40 mx-auto flex h-12 max-w-xl max-md:max-w-110 items-center rounded-full border border-zinc-800 bg-zinc-900/80 shadow-xl shadow-black/40 backdrop-blur-md">
         <div
           ref={dropdownRef}
           className={`relative flex h-full items-center rounded-l-full transition-colors ${activeOption ? TYPE_BG[activeOption.value] : 'bg-zinc-800'
@@ -341,7 +339,7 @@ export function SearchPage() {
           >
             {activeOption?.label} ▾
           </button>
-          
+
           {isDropdownOpen && (
             <div className="absolute left-0 top-full z-30 mt-3 w-44 rounded-xl border border-zinc-800 bg-zinc-900 p-1.5 shadow-xl">
               {MEDIA_TYPE_OPTIONS.map((option) => (
@@ -474,25 +472,30 @@ export function SearchPage() {
                       onClick={() =>
                         navigate(`/search/${CATEGORY_SLUG[selectedType]}/${section.id}`)
                       }
-                      className="flex items-center cursor-pointer gap-2 text-sm font-semibold text-zinc-300 hover:text-white"
+                      className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-zinc-300 hover:text-white"
                     >
                       <span>View All</span>
                       <ArrowRight className="size-5 text-zinc-400" />
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-4">
+                  <HorizontalCarousel>
                     {sectionItems.map((item) => (
-                      <Card
+                      <div
                         key={item.id}
-                        item={item}
-                        onSelect={() => handleSelectCard(item)}
-                      />
+                        className="w-[170px] shrink-0 snap-start lg:w-auto lg:shrink"
+                      >
+                        <Card
+                          item={item}
+                          onSelect={() => handleSelectCard(item)}
+                        />
+                      </div>
                     ))}
-                  </div>
+                  </HorizontalCarousel>
                 </div>
               </div>
             )
+
           })}
         </div>
       )}

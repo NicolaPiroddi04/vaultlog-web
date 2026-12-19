@@ -8,6 +8,7 @@ import {
   type MediaType,
 } from "../types/media"
 import Card from "../components/Card"
+import { TYPE_GRADIENT } from "../constants/mediaStyles"
 
 const TYPE_TITLES: Record<MediaType, string> = {
   game: "Games",
@@ -61,7 +62,7 @@ export function LibrarySectionPage({ mediaList }: LibrarySectionPageProps) {
 
   const items = mediaList.filter(
     (entry) => entry.type === validType && entry.status === validStatus
-  )
+  ).sort((a, b) => (b.score ?? -1) - (a.score ?? -1))
 
   function handleSelectCard(item: MediaEntry) {
     sessionStorage.setItem(scrollKey, String(window.scrollY))
@@ -70,11 +71,12 @@ export function LibrarySectionPage({ mediaList }: LibrarySectionPageProps) {
 
   return (
     <section className="space-y-6">
+      <div className={`pointer-events-none absolute inset-x-0 -top-10 h-90 transition-colors duration-500 ${TYPE_GRADIENT[validType]}`}/>
       <div className="flex flex-col gap-3 border-b border-zinc-800/80 pb-4">
         <button
           type="button"
-          onClick={() => navigate(`/${category}`)}
-          className="inline-flex w-fit items-center gap-2 text-sm text-zinc-400 hover:text-zinc-100"
+          onClick={() => navigate(-1)}
+          className="inline-flex cursor-pointer w-fit items-center gap-2 text-sm text-zinc-400 hover:text-zinc-100"
         >
           <ArrowLeft className="size-4" />
           <span>Back to {TYPE_TITLES[validType]}</span>

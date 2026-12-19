@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { MEDIA_STATUS_LABELS, type MediaEntry, type MediaType, type MovieEntry } from "../types/media";
+import { MEDIA_STATUS_LABELS, type MediaEntry, type MovieEntry } from "../types/media";
 import { fetchMovieDetails } from "../services/tmdbService";
 import { BookmarkPlus, BookmarkCheck, ArrowLeft, BuildingComplex, Users, Clock, ListOrdered, Info } from 'lucide-react';
 import { CiMobile2 } from "react-icons/ci";
 import { BsNintendoSwitch, BsPcDisplay } from "react-icons/bs";
 import { FaPlaystation, FaXbox } from "react-icons/fa";
 import LogMenu from "../components/LogMenu";
-import {TYPE_BG} from '../constants/mediaStyles'
+import { TYPE_BG } from '../constants/mediaStyles'
 
 interface MediaDetailPageProps {
     mediaList: MediaEntry[]
@@ -129,27 +129,31 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
                 </div>
             </div>
 
-            {/* Layout a 2 colonne su desktop, 1 colonna su mobile */}
-            <div className="relative z-10 mx-auto -mt-60 max-w-6xl px-4 pb-12 sm:px-6 lg:px-8 grid grid-cols-1 gap-8 md:grid-cols-[300px_1fr]">
+            {/* Layout: 1 colonna su mobile, 2 colonne su desktop */}
+            <div className="relative z-10 mx-auto -mt-56 md:-mt-60 max-w-6xl px-4 pb-12 sm:px-6 lg:px-8 grid grid-cols-1 gap-6 md:gap-8 md:grid-cols-[300px_1fr]">
+                {/* Copertina: più piccola e centrata su mobile, piena colonna su desktop */}
                 <img
                     src={item.coverUrl}
                     alt={item.title}
-                    className="w-full rounded-xl border border-zinc-800 object-cover shadow-lg"
+                    className="mx-auto w-44 sm:w-52 md:mx-0 md:w-full rounded-xl border border-zinc-800 object-cover shadow-lg"
                 />
 
-                <div className="space-y-4">
-                    <div className="mb-2">
+                {/* Colonna info: ordine originale, sempre allineata a sinistra */}
+                <div className="flex flex-col items-start text-left gap-4">
+                    <div>
                         <span className="font-[100] text-zinc-300">
                             {formatReleaseDate(item.releaseDate)}
                         </span>
                     </div>
 
-                    <h1 className="text-5xl font-bold text-zinc-100 mb-6">{item.title}</h1>
+                    <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-zinc-100 md:mb-2">
+                        {item.title}
+                    </h1>
 
                     {item.genres && (
-                        <div className="flex flex-wrap gap-2 mb-6 ">
+                        <div className="flex flex-wrap justify-start gap-2 md:mb-2">
                             {item.genres.split(",").map((genre) => (
-                                <div key={genre} className="rounded-full bg-zinc-800 border border-zinc-600 px-4 py-1">
+                                <div key={genre} className="rounded-full bg-zinc-800 border border-zinc-600 px-4 py-1 text-sm md:text-base">
                                     {genre.trim()}
                                 </div>
                             ))}
@@ -159,7 +163,7 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
                     {item.type === "game" && item.platform && (() => {
                         const p = item.platform.toLowerCase()
                         return (
-                            <div className="flex items-center gap-2 text-zinc-400 mb-6">
+                            <div className="flex flex-wrap items-center justify-start gap-2 text-zinc-400 md:mb-2">
                                 {(p.includes("playstation") || p.includes("ps")) && (
                                     <div className="p-1.5 rounded-md bg-[#133F80] text-zinc-100">
                                         <FaPlaystation className="size-6" title="PlayStation" />
@@ -189,8 +193,6 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
                         )
                     })()}
 
-
-
                     {/* Metadati Giochi */}
                     {item.type === "game" && item.publisher && (
                         <div className="flex gap-2">
@@ -210,7 +212,7 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
 
                     {/* Metadati Film */}
                     {item.type === "movie" && item.duration && (
-                        <div className="flex gap-2">
+                        <div className="flex items-center gap-2">
                             <Clock />
                             <span className="font-bold">Duration:</span>
                             <span className="font-[350]">{formatDuration(item.duration)}</span>
@@ -235,7 +237,7 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
 
                     {/* Metadati Manga */}
                     {item.type === "manga" && item.chapters && (
-                        <div className="flex gap-2">
+                        <div className="flex items-center gap-2">
                             <ListOrdered />
                             <span className="font-bold">Chapters:</span>
                             <span className="font-[350]">{item.chapters}</span>
@@ -249,6 +251,7 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
                             <span className="font-[350]">{item.writeStatus}</span>
                         </div>
                     )}
+
                     {item.type === "manga" && item.author && (
                         <div className="flex gap-2">
                             <Users />
@@ -257,11 +260,9 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
                         </div>
                     )}
 
-
-
                     <button
                         onClick={() => setIsStatusModalOpen(true)}
-                        className={`inline-flex items-center gap-2 rounded-lg border ${TYPE_BG[item.type]} cursor-pointer px-4 py-2 my-6 font-medium transition-transform duration-300 ease-in-out hover:scale-105`}
+                        className={`inline-flex items-center gap-2 rounded-lg border ${TYPE_BG[item.type]} cursor-pointer px-5 py-2.5 my-2 md:my-4 font-medium transition-transform duration-300 ease-in-out hover:scale-105`}
                     >
                         {isInLibrary ? (
                             <>
@@ -279,14 +280,14 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
             </div>
 
             {item.about && (
-                <div className="mx-auto max-w-6xl my-10 border rounded-xl bg-zinc-900 border-zinc-800 p-4">
+                <div className="mx-auto max-w-6xl my-8 md:my-10 border rounded-xl bg-zinc-900 border-zinc-800 p-4 text-left">
                     <div className="font-bold text-xl mb-2">About</div>
                     <span className="font-[350] whitespace-pre-line">{item.about}</span>
                 </div>
             )}
 
             {trailerUrl && (
-                <div className="mx-auto max-w-6xl border rounded-xl bg-zinc-900 border-zinc-800 p-4">
+                <div className="mx-auto max-w-6xl border rounded-xl bg-zinc-900 border-zinc-800 p-4 text-left">
                     <div className="font-bold text-xl mb-3">Trailer</div>
                     <div className="aspect-video w-full overflow-hidden rounded-lg bg-black">
                         <iframe

@@ -3,7 +3,8 @@ import { MEDIA_STATUS_LABELS, type MediaEntry, type MediaStatus, type MediaType 
 import CircularScoreSlider from "./CircularScoreSlider"
 import { Trash, Pencil, BookmarkPlus } from 'lucide-react';
 import StatusIcon from '../components/StatusIcon'
-import {TYPE_BG, TYPE_BORDER} from '../constants/mediaStyles'
+import { TYPE_BG, TYPE_BORDER } from '../constants/mediaStyles'
+import { showToast } from './Toast'
 
 
 interface LogMenuProps {
@@ -63,6 +64,11 @@ export default function LogMenu({ item, onClose, onConfirm, onRemove }: LogMenuP
                             type="button"
                             onClick={() => {
                                 onRemove(item.id)
+                                showToast({
+                                    kind: 'removed',
+                                    type: item.type,
+                                    message: `Removed "${item.title}"`,
+                                })
                                 onClose()
                             }}
                             className="flex justify-center cursor-pointer gap-2 w-full rounded-2xl border border-white mt-10 px-4 py-3 transition-transform duration-300 ease-in-out hover:scale-105"
@@ -73,12 +79,21 @@ export default function LogMenu({ item, onClose, onConfirm, onRemove }: LogMenuP
                     )}
                     <button className={`flex justify-center cursor-pointer font-medium gap-2 w-full rounded-2xl border ${TYPE_BG[item.type]} mt-10 px-4 py-3 transition-transform duration-300 ease-in-out hover:scale-105`}
                         type="button" onClick={() => {
+                            const isEditing = Boolean(onRemove)
                             onConfirm({
                                 ...item,
                                 status,
                                 score,
                                 updatedAt: new Date().toISOString(),
-                            }); onClose()
+                            })
+                            showToast({
+                                kind: isEditing ? 'updated' : 'added',
+                                type: item.type,
+                                message: isEditing
+                                    ? `Updated "${item.title}"`
+                                    : `Added to ${MEDIA_STATUS_LABELS[status]}`,
+                            })
+                            onClose()
                         }}>
                         {onRemove ? (
                             <>
