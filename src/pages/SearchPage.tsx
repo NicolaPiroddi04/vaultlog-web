@@ -326,18 +326,20 @@ export function SearchPage() {
       </div>
 
       {/* Barra di ricerca unificata */}
-      <div className="sticky top-4 z-40 mx-auto flex h-12 max-w-xl max-md:max-w-110 items-center rounded-full border border-zinc-800 bg-zinc-900/80 shadow-xl shadow-black/40 backdrop-blur-md">
+            <div className="sticky top-4 z-40 mx-auto flex h-12 max-w-xl max-md:max-w-110 items-center rounded-full border border-zinc-800 bg-zinc-900/80 shadow-xl shadow-black/40 backdrop-blur-md">
         <div
           ref={dropdownRef}
-          className={`relative flex h-full items-center rounded-l-full transition-colors ${activeOption ? TYPE_BG[activeOption.value] : 'bg-zinc-800'
-            }`}
+          className={`relative flex h-full shrink-0 items-center rounded-l-full transition-colors ${
+            activeOption ? TYPE_BG[activeOption.value] : 'bg-zinc-800'
+          }`}
         >
           <button
             type="button"
             onClick={() => setIsDropdownOpen((prev) => !prev)}
-            className="flex cursor-pointer h-full items-center px-4 text-sm font-medium text-zinc-950 transition hover:opacity-80"
+            className="flex h-full shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap px-4 text-sm font-medium text-zinc-950 transition hover:opacity-80"
           >
-            {activeOption?.label} ▾
+            <span>{activeOption?.label}</span>
+            <span className="shrink-0">▾</span>
           </button>
 
           {isDropdownOpen && (
@@ -354,10 +356,11 @@ export function SearchPage() {
                     setSearchResults([])
                     setPage(1)
                   }}
-                  className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${selectedType === option.value
-                    ? "bg-zinc-800 font-medium text-white"
-                    : "text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200"
-                    }`}
+                  className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${
+                    selectedType === option.value
+                      ? "bg-zinc-800 font-medium text-white"
+                      : "text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200"
+                  }`}
                 >
                   {option.label}
                 </button>
@@ -366,22 +369,23 @@ export function SearchPage() {
           )}
         </div>
 
-        <form onSubmit={handleSearch} className="flex flex-1 items-center">
+        <form onSubmit={handleSearch} className="flex min-w-0 flex-1 items-center">
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`Search ${activeOption?.label.toLowerCase()}...`}
-            className="flex-1 bg-transparent px-4 py-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent px-4 py-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
           />
           <button
             type="submit"
-            className="flex cursor-pointer items-center rounded-r-full px-4 py-3 text-zinc-400 hover:text-zinc-100"
+            className="flex shrink-0 cursor-pointer items-center rounded-r-full px-4 py-3 text-zinc-400 hover:text-zinc-100"
           >
             <Search className="size-5" />
           </button>
         </form>
       </div>
+
 
 
 
