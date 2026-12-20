@@ -152,7 +152,7 @@ export function AccountPage({
                         type="button"
                         onClick={handleLogout}
                         disabled={loading}
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-red-900/60 bg-red-950/30 px-4 py-2.5 text-sm font-medium text-red-300 transition hover:bg-red-950/60 disabled:opacity-50 cursor-pointer"
+                        className="inline-flex w-full items-center justify-center mt-4 gap-2 rounded-lg border border-red-900/60 bg-red-950/30 px-4 py-2.5 text-sm font-medium text-red-300 transition hover:bg-red-950/60 disabled:opacity-50 cursor-pointer"
                     >
                         {loading ? <Loader2 className="size-4 animate-spin" /> : <LogOut className="size-4" />}
                         <span>Logout</span>
@@ -184,8 +184,8 @@ export function AccountPage({
                             setMessage(null)
                         }}
                         className={`rounded-md py-1.5 text-sm font-medium transition cursor-pointer ${mode === 'login'
-                                ? 'bg-zinc-800 text-zinc-100'
-                                : 'text-zinc-400 hover:text-zinc-200'
+                            ? 'bg-zinc-800 text-zinc-100'
+                            : 'text-zinc-400 hover:text-zinc-200'
                             }`}
                     >
                         Login
@@ -198,8 +198,8 @@ export function AccountPage({
                             setMessage(null)
                         }}
                         className={`rounded-md py-1.5 text-sm font-medium transition cursor-pointer ${mode === 'signup'
-                                ? 'bg-zinc-800 text-zinc-100'
-                                : 'text-zinc-400 hover:text-zinc-200'
+                            ? 'bg-zinc-800 text-zinc-100'
+                            : 'text-zinc-400 hover:text-zinc-200'
                             }`}
                     >
                         Register
@@ -259,11 +259,15 @@ export function AccountPage({
                     <button
                         type="submit"
                         disabled={loading}
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-100 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200 disabled:opacity-50 cursor-pointer"
+                        className="group relative inline-flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-lg bg-zinc-100 px-4 py-2.5 mt-4 text-sm font-semibold text-zinc-950 transition-all duration-200 ease-out hover:scale-[1.02] hover:bg-white hover:shadow-[0_0_20px_rgba(255,255,255,0.2)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100 disabled:hover:shadow-none"
                     >
-                        {loading && <Loader2 className="size-4 animate-spin" />}
-                        <span>{mode === 'login' ? 'Login' : 'Sign in'}</span>
+                        {/* Riflesso luminoso che scorre al passaggio del mouse */}
+                        <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-black/10 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
+
+                        {loading && <Loader2 className="relative z-10 size-4 animate-spin" />}
+                        <span className="relative z-10">{mode === 'login' ? 'Login' : 'Sign in'}</span>
                     </button>
+
                 </form>
             </div>
         </section>
