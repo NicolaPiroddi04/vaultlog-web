@@ -29,7 +29,7 @@ export default function LogMenu({ item, onClose, onConfirm, onRemove }: LogMenuP
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl space-y-4"
+                className="w-full max-w-sm rounded-2xl mb-15 border border-zinc-800 bg-zinc-900 p-6 shadow-2xl space-y-4"
             >
                 <h2 className="text-lg font-bold text-zinc-100">Add to Library</h2>
 

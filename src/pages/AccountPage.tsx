@@ -38,7 +38,7 @@ export function AccountPage({
                     password,
                 })
                 if (signInError) throw signInError
-                setMessage('Accesso effettuato!')
+                setMessage('Signed in successfully!')
             } else {
                 const { error: signUpError } = await supabase.auth.signUp({
                     email: email.trim(),
@@ -46,11 +46,11 @@ export function AccountPage({
                 })
                 if (signUpError) throw signUpError
                 setMessage(
-                    'Account creato! Se è richiesta la conferma email, controlla la tua casella di posta.'
+                    'Account created! Check your inbox if email verification is required.'
                 )
             }
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Errore durante l’autenticazione.')
+            setError(err instanceof Error ? err.message : 'Error during auth')
         } finally {
             setLoading(false)
         }
@@ -64,7 +64,7 @@ export function AccountPage({
             const { error: signOutError } = await supabase.auth.signOut()
             if (signOutError) throw signOutError
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Errore durante il logout.')
+            setError(err instanceof Error ? err.message : 'Error during logout.')
         } finally {
             setLoading(false)
         }
@@ -76,10 +76,10 @@ export function AccountPage({
         setMessage(null)
         try {
             await onImportLocalToCloud()
-            setMessage('Dati locali importati correttamente nel cloud!')
+            setMessage('Local data successfully imported!')
         } catch (err: any) {
-            console.error('Errore import Supabase:', err)
-            setError(err?.message || err?.error_description || 'Errore durante l’importazione.')
+            console.error('Error while importing in Supabase:', err)
+            setError(err?.message || err?.error_description || 'Error while importing.')
         } finally {
             setImporting(false)
         }
@@ -99,7 +99,7 @@ export function AccountPage({
                             <UserCheck className="size-6" />
                         </div>
                         <div className="min-w-0">
-                            <h1 className="text-xl font-bold text-zinc-100">Account connesso</h1>
+                            <h1 className="text-xl font-bold text-zinc-100">Account connected</h1>
                             <p className="truncate text-sm text-zinc-400">{user.email}</p>
                         </div>
                     </div>
@@ -122,7 +122,7 @@ export function AccountPage({
                     {localCount > 0 && (
                         <div className="rounded-xl border border-zinc-700 bg-zinc-950/70 p-4 space-y-3">
                             <p className="text-sm text-zinc-300">
-                                Trovati <span className="font-semibold text-zinc-100">{localCount}</span> titoli salvati in locale su questo dispositivo.
+                                Found <span className="font-semibold text-zinc-100">{localCount}</span> titles saved locally on this device.
                             </p>
                             <button
                                 type="button"
@@ -131,7 +131,7 @@ export function AccountPage({
                                 className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-600 bg-zinc-800 px-4 py-2 text-sm font-medium text-zinc-100 transition hover:bg-zinc-700 disabled:opacity-50 cursor-pointer"
                             >
                                 {importing ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}
-                                <span>Importa dati locali su Supabase</span>
+                                <span>Import local data into database</span>
                             </button>
                         </div>
                     )}
@@ -155,7 +155,7 @@ export function AccountPage({
                         className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-red-900/60 bg-red-950/30 px-4 py-2.5 text-sm font-medium text-red-300 transition hover:bg-red-950/60 disabled:opacity-50 cursor-pointer"
                     >
                         {loading ? <Loader2 className="size-4 animate-spin" /> : <LogOut className="size-4" />}
-                        <span>Esci dall’account</span>
+                        <span>Logout</span>
                     </button>
                 </div>
             </section>
@@ -164,14 +164,14 @@ export function AccountPage({
 
     // Vista login / registrazione
     return (
-        <section className="mx-auto max-w-md px-4 py-12">
+        <section className="mx-auto max-w-md px-4 py-6">
             <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6 space-y-6">
                 <div className="space-y-1 text-center">
                     <h1 className="text-2xl font-bold text-zinc-100">
-                        {mode === 'login' ? 'Accedi a VaultLog' : 'Crea un account'}
+                        {mode === 'login' ? 'Login to VaultLog' : 'Create an account'}
                     </h1>
                     <p className="text-sm text-zinc-400">
-                        Sincronizza giochi, film e manga tra PC e telefono.
+                        Sync games, movies & manga across devices.
                     </p>
                 </div>
 
@@ -202,7 +202,7 @@ export function AccountPage({
                                 : 'text-zinc-400 hover:text-zinc-200'
                             }`}
                     >
-                        Registrati
+                        Register
                     </button>
                 </div>
 
@@ -219,7 +219,7 @@ export function AccountPage({
                                 required
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                placeholder="nome@esempio.com"
+                                placeholder="name@example.com"
                                 className="w-full rounded-lg border border-zinc-700 bg-zinc-950 py-2.5 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-zinc-500 focus:outline-none"
                             />
                         </div>
@@ -238,7 +238,7 @@ export function AccountPage({
                                 minLength={6}
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                placeholder="Almeno 6 caratteri"
+                                placeholder="At least 6 characters"
                                 className="w-full rounded-lg border border-zinc-700 bg-zinc-950 py-2.5 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-zinc-500 focus:outline-none"
                             />
                         </div>
@@ -262,7 +262,7 @@ export function AccountPage({
                         className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-100 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200 disabled:opacity-50 cursor-pointer"
                     >
                         {loading && <Loader2 className="size-4 animate-spin" />}
-                        <span>{mode === 'login' ? 'Accedi' : 'Crea account'}</span>
+                        <span>{mode === 'login' ? 'Login' : 'Sign in'}</span>
                     </button>
                 </form>
             </div>

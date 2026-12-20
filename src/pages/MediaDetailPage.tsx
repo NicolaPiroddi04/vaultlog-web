@@ -262,7 +262,7 @@ export function MediaDetailPage({ mediaList, onUpdateMedia, onAddMedia, onRemove
 
                     <button
                         onClick={() => setIsStatusModalOpen(true)}
-                        className={`inline-flex items-center gap-2 rounded-lg border ${TYPE_BG[item.type]} cursor-pointer px-5 py-2.5 my-2 md:my-4 font-medium transition-transform duration-300 ease-in-out hover:scale-105`}
+                        className={`flex w-fit mx-auto md:mx-0 md:inline-flex items-center gap-2 rounded-lg border ${TYPE_BG[item.type]} cursor-pointer px-5 py-2.5 my-2 md:my-4 font-medium transition-transform duration-300 ease-in-out hover:scale-105`}
                     >
                         {isInLibrary ? (
                             <>
