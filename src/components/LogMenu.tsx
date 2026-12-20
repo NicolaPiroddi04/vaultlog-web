@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { MEDIA_STATUS_LABELS, type MediaEntry, type MediaStatus, type MediaType } from "../types/media"
+import { MEDIA_STATUS_LABELS, type MediaEntry, type MediaStatus } from "../types/media"
 import CircularScoreSlider from "./CircularScoreSlider"
 import { Trash, Pencil, BookmarkPlus } from 'lucide-react';
 import StatusIcon from '../components/StatusIcon'

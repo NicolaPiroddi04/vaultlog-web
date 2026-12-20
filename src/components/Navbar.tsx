@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import { User, Library } from 'lucide-react'
+import { User } from 'lucide-react'
 import logo from '../assets/VaultLogWebLogoV4_semi.png'
 
 export function Navbar() {
