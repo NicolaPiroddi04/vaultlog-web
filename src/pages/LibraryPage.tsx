@@ -86,7 +86,7 @@ export function LibraryPage({ category, mediaList }: LibraryPageProps) {
                 No {CATEGORY_TITLES[category].toLowerCase()} in your vault
               </h2>
               <p className="max-w-md text-sm text-zinc-400">
-                Search titles, add them to your list, track your status, and build your ranking.
+                Search titles, add them to your list and build your rankings.
               </p>
             </div>
 

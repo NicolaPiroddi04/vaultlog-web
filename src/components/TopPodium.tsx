@@ -50,28 +50,33 @@ export default function TopPodium({ items, type, onSelect }: TopPodiumProps) {
   if (topThree.length === 0) return null
 
   return (
-    <section className="relative overflow-hidden px-2 py-8 sm:px-6 sm:py-10">
-      <div className="relative z-10 mx-auto flex max-w-4xl flex-row items-end justify-center gap-2 sm:gap-6 lg:gap-10">
-        {topThree.map((item, idx) => {
-          const rank = idx + 1
-          const config = RANK_CONFIG[rank]
+  <section className="relative overflow-hidden px-2 py-8 sm:px-6 sm:py-10">
+    <div className="relative z-10 mx-auto flex max-w-4xl flex-row items-end justify-center gap-2 sm:gap-6 lg:gap-10">
+      {topThree.map((item, idx) => {
+        const rank = idx + 1
+        const config = RANK_CONFIG[rank]
 
-          return (
-            <article
-              key={item.id}
-              onClick={() => onSelect(item)}
-              className={`group/card flex min-w-0 cursor-pointer flex-col items-center ${config.order} ${config.colWidth}`}
-            >
-              {/* Riga numero gigante + copertina */}
-              <div className="flex w-full items-end justify-center gap-1 sm:gap-2.5">
+        return (
+          <article
+            key={item.id}
+            onClick={() => onSelect(item)}
+            className={`group/card flex min-w-0 cursor-pointer flex-col items-center ${config.order} ${config.colWidth}`}
+          >
+            {/* Riga numero gigante + colonna (copertina + titolo/voto) */}
+            <div className="flex w-full items-start justify-center gap-1 sm:gap-2.5">
+              {/* Numero gigante allineato al fondo della copertina */}
+              <div className={`flex shrink-0 items-end ${rank === 1 ? 'self-stretch pb-11 sm:pb-14' : 'self-stretch pb-10 sm:pb-13'}`}>
                 <span
                   aria-hidden="true"
-                  className={`shrink-0 select-none bg-clip-text font-black leading-none tracking-tighter text-transparent transition-transform duration-200 group-hover/card:-translate-y-1 ${config.numberSize} ${config.numberGradient}`}
+                  className={`select-none bg-clip-text font-black leading-none tracking-tighter text-transparent transition-transform duration-200 group-hover/card:-translate-y-1 ${config.numberSize} ${config.numberGradient}`}
                 >
                   {rank}
                 </span>
+              </div>
 
-                <div className={`relative w-full ${config.cardMaxWidth}`}>
+              {/* Colonna copertina + testo: titolo e voto ora sono centrati ESATTAMENTE sulla cover */}
+              <div className={`flex w-full min-w-0 flex-col items-center ${config.cardMaxWidth}`}>
+                <div className="relative w-full">
                   {/* Corona dorata solo sopra il #1 */}
                   {rank === 1 && (
                     <Crown className="absolute -top-4 left-1/2 z-20 size-5 -translate-x-1/2 fill-amber-400 text-amber-300 drop-shadow-[0_0_8px_rgba(251,191,36,0.6)] sm:-top-6 sm:size-8" />
@@ -95,27 +100,28 @@ export default function TopPodium({ items, type, onSelect }: TopPodiumProps) {
                     <div className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover/card:translate-x-full group-hover/card:transition-transform group-hover/card:duration-700 group-hover/card:ease-out" />
                   </div>
                 </div>
-              </div>
 
-              {/* Titolo + Voto centrati sotto la card */}
-              <div className="mt-2 flex w-full flex-col items-center gap-1 text-center sm:mt-3 sm:gap-1.5">
-                <h3
-                  className={`line-clamp-1 w-full font-bold text-zinc-100 ${
-                    rank === 1 ? 'text-xs sm:text-base' : 'text-[11px] sm:text-sm'
-                  }`}
-                >
-                  {item.title}
-                </h3>
+                {/* Titolo + Voto centrati esattamente sotto la card */}
+                <div className="mt-2 flex w-full flex-col items-center gap-1 text-center sm:mt-3 sm:gap-1.5">
+                  <h3
+                    className={`line-clamp-1 w-full font-bold text-zinc-100 ${
+                      rank === 1 ? 'text-xs sm:text-base' : 'text-[11px] sm:text-sm'
+                    }`}
+                  >
+                    {item.title}
+                  </h3>
 
-                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-zinc-800 bg-zinc-900/90 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-zinc-200 sm:px-3 sm:text-xs">
-                  <Star className="size-2.5 fill-amber-400 text-amber-400 sm:size-3" />
-                  {item.score} / 100
-                </span>
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-zinc-800 bg-zinc-900/90 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-zinc-200 sm:px-3 sm:text-xs">
+                    <Star className="size-2.5 fill-amber-400 text-amber-400 sm:size-3" />
+                    {item.score} / 100
+                  </span>
+                </div>
               </div>
-            </article>
-          )
-        })}
-      </div>
-    </section>
-  )
+            </div>
+          </article>
+        )
+      })}
+    </div>
+  </section>
+)
 }
