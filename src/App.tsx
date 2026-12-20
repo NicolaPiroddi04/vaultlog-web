@@ -10,46 +10,126 @@ import type { MediaEntry } from './types/media'
 import { INITIAL_MOCK_MEDIA } from './data/mockMedia'
 import BottomDock from './components/BottomDock'
 import { Toast } from './components/Toast'
+import type { User } from '@supabase/supabase-js'
+import { supabase } from './services/supabase'
+import { fetchMediaEntries, upsertMediaEntry, deleteMediaEntry, importLocalMediaToSupabase } from './services/mediaStorageService'
+import { AccountPage } from './pages/AccountPage'
+
 
 function RootRedirect() {
   const lastSection = localStorage.getItem('vaultlog_last_section') || '/games'
   return <Navigate to={lastSection} replace />
 }
 
+const LOCAL_STORAGE_KEY = 'vaultlog_media_v7'
+
+function readLocalMedia(): MediaEntry[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_KEY)
+    return raw ? (JSON.parse(raw) as MediaEntry[]) : []
+  } catch {
+    return []
+  }
+}
+
 function App() {
-  const STORAGE_KEY = 'vaultlog_media_v7'
 
-  //recupera la medialist salvata in locale
-  const [mediaList, setMediaList] = useState<MediaEntry[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    if (!saved) return INITIAL_MOCK_MEDIA
-    try {
-      return JSON.parse(saved) as MediaEntry[]
-    } catch {
-      return INITIAL_MOCK_MEDIA
-    }
-  })
+  const [user, setUser] = useState<User | null>(null)
+  const [mediaList, setMediaList] = useState<MediaEntry[]>(() => readLocalMedia())
+  const [localCount, setLocalCount] = useState<number>(() => readLocalMedia().length)
 
-  // salva la mediaList in locale
+  // Ascolta login / logout
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(mediaList))
-  }, [mediaList])
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user ?? null)
+    })
 
-  //all'update di un media viene richiamato questo che cambia i dati salvati
-  function handleUpdateMedia(updated: MediaEntry) {
-    setMediaList((prev) =>
-      prev.map((item) => (item.id === updated.id ? updated : item))
-    )
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+    })
+
+    return () => subscription.unsubscribe()
+  }, [])
+
+  // Carica da Supabase se loggato, altrimenti da localStorage
+  useEffect(() => {
+    if (!user) {
+      const local = readLocalMedia()
+      setMediaList(local)
+      setLocalCount(local.length)
+      return
+    }
+
+    let ignore = false
+    fetchMediaEntries(user.id)
+      .then((entries) => {
+        if (!ignore) setMediaList(entries)
+      })
+      .catch((err) => console.error('Errore caricamento da Supabase:', err))
+
+    return () => {
+      ignore = true
+    }
+  }, [user])
+
+  // Salva in localStorage solo quando NON sei loggato
+  useEffect(() => {
+    if (!user) {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(mediaList))
+      setLocalCount(mediaList.length)
+    }
+  }, [mediaList, user])
+
+  async function handleAddMedia(newEntry: MediaEntry) {
+    const entryWithDate = { ...newEntry, updatedAt: new Date().toISOString() }
+    setMediaList((prev) => [entryWithDate, ...prev.filter((m) => m.id !== newEntry.id)])
+
+    if (user) {
+      try {
+        await upsertMediaEntry(entryWithDate, user.id)
+      } catch (err) {
+        console.error('Errore salvataggio su Supabase:', err)
+      }
+    }
   }
 
-  // aggiunge un nuovo elemento alla medialist
-  function handleAddMedia(newEntry: MediaEntry) {
-    setMediaList((prev) => [newEntry, ...prev])
+  async function handleUpdateMedia(updated: MediaEntry) {
+    const entryWithDate = { ...updated, updatedAt: new Date().toISOString() }
+    setMediaList((prev) => prev.map((m) => (m.id === updated.id ? entryWithDate : m)))
+
+    if (user) {
+      try {
+        await upsertMediaEntry(entryWithDate, user.id)
+      } catch (err) {
+        console.error('Errore aggiornamento su Supabase:', err)
+      }
+    }
   }
 
-  // rimuove un elemento dalla medialist creando un array senza quell'id
-  function handleDeleteMedia(id: string) {
-    setMediaList((prev) => prev.filter((item) => item.id !== id))
+  async function handleDeleteMedia(id: string) {
+    setMediaList((prev) => prev.filter((m) => m.id !== id))
+
+    if (user) {
+      try {
+        await deleteMediaEntry(id, user.id)
+      } catch (err) {
+        console.error('Errore eliminazione su Supabase:', err)
+      }
+    }
+  }
+
+  async function handleImportLocalToCloud() {
+    if (!user) return
+    const local = readLocalMedia()
+    if (local.length === 0) return
+
+    await importLocalMediaToSupabase(local, user.id)
+    const refreshed = await fetchMediaEntries(user.id)
+    setMediaList(refreshed)
+    localStorage.removeItem(LOCAL_STORAGE_KEY)
+    setLocalCount(0)
   }
 
   return (
@@ -64,9 +144,10 @@ function App() {
             <Route path="/movies" element={<LibraryPage category="movie" mediaList={mediaList} />} />
             <Route path="/manga" element={<LibraryPage category="manga" mediaList={mediaList} />} />
             <Route path="/media/:id" element={<MediaDetailPage mediaList={mediaList} onUpdateMedia={handleUpdateMedia} onAddMedia={handleAddMedia} onRemoveMedia={handleDeleteMedia} />} />
-            <Route path="/:category/:status"  element={<LibrarySectionPage mediaList={mediaList} />} />
+            <Route path="/:category/:status" element={<LibrarySectionPage mediaList={mediaList} />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/search/:category/:section" element={<ExploreSectionPage />} />
+            <Route path="/account" element={ <AccountPage user={user} mediaList={mediaList} localCount={localCount} onImportLocalToCloud={handleImportLocalToCloud} /> } />
             {/* Qualsiasi URL inesistente riporta alla root */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

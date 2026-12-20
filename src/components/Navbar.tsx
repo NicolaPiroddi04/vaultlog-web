@@ -48,9 +48,9 @@ export function Navbar() {
             VaultLog
           </span>
         </NavLink>
-        {/* Diventerà account da fare */}
+        {/*account*/}
         <NavLink
-          to="/search"
+          to="/account"
           className={({ isActive }) =>
             `flex shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition-all ${isActive
               ? 'border-indigo-500 bg-indigo-500/20 text-indigo-300'
