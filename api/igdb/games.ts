@@ -9,7 +9,7 @@ export default async function handler(req: any, res: any) {
   const rawToken = process.env.IGDB_ACCESS_TOKEN
 
   if (!clientId || !rawToken) {
-    return res.status(500).json({ error: 'Mancano IGDB_CLIENT_ID o IGDB_ACCESS_TOKEN su Vercel' })
+    return res.status(500).json({ error: 'IGDB_CLIENT_ID or IGDB_ACCESS_TOKEN missing on Vercel' })
   }
 
   const authorization = rawToken.startsWith('Bearer ') ? rawToken : `Bearer ${rawToken}`
@@ -31,6 +31,6 @@ export default async function handler(req: any, res: any) {
     res.setHeader('Content-Type', 'application/json')
     return res.status(igdbRes.status).send(data)
   } catch (err) {
-    return res.status(500).json({ error: 'Errore chiamata IGDB', details: String(err) })
+    return res.status(500).json({ error: 'Error IGDB call', details: String(err) })
   }
 }
