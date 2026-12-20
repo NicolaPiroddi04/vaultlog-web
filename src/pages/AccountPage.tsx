@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from '../services/supabase'
-import { LogOut, Mail, Lock, UserCheck, Upload, Loader2 } from 'lucide-react'
+import { LogOut, Mail, Lock, UserCheck, Upload, Download, Loader2 } from 'lucide-react'
 import type { MediaEntry } from '../types/media'
 
 interface AccountPageProps {
@@ -85,6 +85,27 @@ export function AccountPage({
         }
     }
 
+    function handleExportBackup() {
+        setError(null)
+        setMessage(null)
+
+        try {
+            const dataStr = JSON.stringify(mediaList, null, 2)
+            const blob = new Blob([dataStr], { type: 'application/json' })
+            const url = URL.createObjectURL(blob)
+
+            const a = document.createElement('a')
+            a.href = url
+            a.download = `vaultlog-backup-${new Date().toISOString().slice(0, 10)}.json`
+            a.click()
+
+            URL.revokeObjectURL(url)
+            setMessage('Backup exported successfully!')
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Error while exporting backup.')
+        }
+    }
+
     // Vista utente loggato
     if (user) {
         const gamesCount = mediaList.filter((m) => m.type === 'game').length
@@ -135,6 +156,24 @@ export function AccountPage({
                             </button>
                         </div>
                     )}
+
+                    <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 space-y-3">
+                        <div>
+                            <h2 className="text-sm font-semibold text-zinc-100">Backup</h2>
+                            <p className="text-xs text-zinc-400">
+                                Download a JSON copy of your library ({mediaList.length} titles).
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={handleExportBackup}
+                            disabled={mediaList.length === 0}
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-zinc-800/80 px-4 py-2 text-sm font-medium text-zinc-100 transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                        >
+                            <Download className="size-4" />
+                            <span>Export JSON backup</span>
+                        </button>
+                    </div>
 
                     {error && (
                         <div className="rounded-lg border border-red-900/60 bg-red-950/40 px-3 py-2 text-sm text-red-300">
